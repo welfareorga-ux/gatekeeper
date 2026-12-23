@@ -188,7 +188,7 @@
   footer .fbrand{color:#fff;font-weight:700;font-size:18px;margin-bottom:8px;}
   footer a{color:var(--acento2);text-decoration:none;}
 
-  @media(max-width:760px){
+  @media screen and (max-width:760px){
     section{padding:48px 26px;}
     .hero{padding:48px 26px;}
     .hero h1{font-size:33px;}
@@ -198,7 +198,14 @@
   }
   @media print{
     .hero-cta,.final .btn{display:none;}
-    section{padding:38px 40px;break-inside:avoid;}
+    @page{size:A4;margin:10mm;}
+    section{padding:30px 34px;break-inside:avoid;}
+    footer{padding:22px 34px;break-inside:avoid;}
+    .role-card,.feat,.plan,.cta-box,.solucion-box{break-inside:avoid;}
+    .feat-grid,.price-grid{grid-template-columns:1fr 1fr;}
+    .role-card,.plan{padding-left:18px;padding-right:18px;}
+    .plan.dest{transform:none;}
+    .roles .sub,.features .sub,.precios .sub{margin-bottom:26px;}
     .role-card:hover{transform:none;box-shadow:none;}
   }
 </style>
@@ -215,8 +222,8 @@
         <div class="brand-tag">CONTROL DE ACCESO INTELIGENTE</div>
       </div>
     </div>
-    <h1>El control de visitas de tu comunidad, <span>digital, seguro y sin papeles.</span></h1>
-    <p class="lead">Gatekeeper reemplaza el cuaderno de la garita por una plataforma en la nube. El residente autoriza a su visita desde el celular, el visitante recibe un pase QR por WhatsApp y el vigilante solo confirma el ingreso en segundos. Por placa o por DNI —también admite visitas a pie— con trazabilidad total de cada acceso.</p>
+    <h1>El respaldo que tu administración necesita, <span>en cada ingreso a tu edificio.</span></h1>
+    <p class="lead">Ante cualquier reclamo o incidente, sabes quién entró, quién lo autorizó y cuándo. El residente autoriza a su visita desde el celular, el visitante recibe un pase QR por WhatsApp y el vigilante solo confirma el ingreso en segundos. En auto o a pie, todo queda registrado.</p>
     <div class="hero-cta">
       <a href="https://gatekeeper-app.org/registro" class="btn btn-primary">Crear cuenta gratis →</a>
       <a href="https://wa.me/51964462645?text=Hola,%20quiero%20saber%20m%C3%A1s%20sobre%20Gatekeeper" class="btn btn-ghost">Escríbenos por WhatsApp</a>
@@ -233,24 +240,24 @@
     <div class="grid-2">
       <div>
         <div class="eyebrow">El problema</div>
-        <h2>El cuaderno de la garita ya no da más</h2>
+        <h2>Cuando hay un reclamo, tu administración necesita pruebas</h2>
         <ul>
-          <li>Registros en papel ilegibles, perdidos o adulterables.</li>
+          <li>Registros incompletos o perdidos, que no prueban quién entró ni quién lo autorizó.</li>
           <li>Colas en la entrada mientras el vigilante llama por teléfono.</li>
           <li>Sin manera de saber quién entró, cuándo salió, o si sigue dentro.</li>
-          <li>La administración no tiene reportes ni evidencia ante incidentes.</li>
+          <li>La administración no tiene reportes con qué responder a los residentes ni a la junta.</li>
           <li>El residente no se entera de que su visita llegó.</li>
         </ul>
       </div>
       <div class="solucion-box">
         <h3>CON GATEKEEPER</h3>
         <ul>
-          <li>El residente autoriza a su visita por placa o DNI desde el celular.</li>
+          <li>El residente autoriza a su visita desde el celular, con su documento de identidad.</li>
           <li>El visitante recibe un pase con código QR por WhatsApp.</li>
-          <li>El vigilante escanea el QR (o busca por placa/DNI) y confirma en segundos.</li>
+          <li>El vigilante escanea el QR (o busca por placa o documento) y confirma en segundos.</li>
           <li>El residente recibe un correo apenas su visita ingresa y sale.</li>
           <li>Las visitas expiran solas: nadie queda "dentro" para siempre.</li>
-          <li>El admin ve reportes, auditoría y alertas en tiempo real.</li>
+          <li>La administración tiene reportes, auditoría y alertas para respaldar cada ingreso.</li>
         </ul>
       </div>
     </div>
@@ -267,7 +274,7 @@
         <h3>Residente</h3>
         <p>Autoriza sus propias visitas desde el celular.</p>
         <ul>
-          <li>Registrar visitas por placa o DNI</li>
+          <li>Registrar visitas en auto o a pie</li>
           <li>Enviar el pase QR por WhatsApp</li>
           <li>Aviso por correo al ingreso y salida</li>
           <li>Historial de quién lo visitó</li>
@@ -279,7 +286,7 @@
         <p>Confirma accesos en la garita en segundos.</p>
         <ul>
           <li>Escanear el QR con la cámara del celular</li>
-          <li>Buscar por placa, DNI o código</li>
+          <li>Buscar por placa, documento o código</li>
           <li>Registrar ingreso y salida con un clic</li>
           <li>Control de su turno activo, sin llamadas ni papeleo</li>
         </ul>
@@ -305,8 +312,9 @@
     <p class="sub">Pensado para condominios reales, con seguridad y confiabilidad de nivel empresarial.</p>
     <div class="feat-grid">
       <div class="feat"><span class="fi">📲</span><h4>Pase QR por WhatsApp</h4><p>El visitante recibe su código QR por WhatsApp y el vigilante lo escanea con la cámara. Sin apps que instalar.</p></div>
-      <div class="feat"><span class="fi">🚶</span><h4>Placa o DNI</h4><p>Registra visitas en auto o a pie. DNI obligatorio, placa opcional: sirve para condominios, edificios y urbanizaciones.</p></div>
+      <div class="feat"><span class="fi">🚶</span><h4>Placa o documento</h4><p>Registra visitas en auto o a pie. DNI o carné de extranjería obligatorio, placa opcional: sirve para condominios, edificios y urbanizaciones.</p></div>
       <div class="feat"><span class="fi">🏢</span><h4>Coworkings y oficinas</h4><p>En el plan Pro, dos vigilantes en el mismo edificio: el de la empresa ve solo sus visitas y el del edificio las ve todas.</p></div>
+      <div class="feat"><span class="fi">🛂</span><h4>¿Tu edificio tiene Airbnb?</h4><p>Agrega un filtro de seguridad al ingreso de huéspedes temporales. Función opcional del plan Pro: tu junta decide si la usa.</p></div>
       <div class="feat"><span class="fi">📧</span><h4>Notificaciones por correo</h4><p>El residente se entera al instante cuando su visita ingresa y cuando sale.</p></div>
       <div class="feat"><span class="fi">⏱️</span><h4>Expiración automática</h4><p>Las visitas vencidas se cierran solas cada noche. Sin registros colgados.</p></div>
       <div class="feat"><span class="fi">📈</span><h4>Reportes y auditoría</h4><p>Gráficos de accesos, historial completo y exportación a Excel y PDF.</p></div>
@@ -350,7 +358,7 @@
         <li>Hasta 2 residentes</li>
         <li>10 visitas al mes (+20 por S/ 19 si te faltan)</li>
         <li>Pase QR por WhatsApp</li>
-        <li>Acceso por placa o DNI</li>
+        <li>Acceso por placa, DNI o carné de extranjería</li>
         <li>Historial de 30 días</li>
         <a href="https://gatekeeper-app.org/registro" class="btn plan-btn">Crear cuenta gratis</a>
       </div>
@@ -365,6 +373,7 @@
         <li>Reportes y exportación</li>
         <li>Historial completo</li>
         <li>Empresas (coworking y oficinas)</li>
+        <li>Filtro de ingreso para huéspedes temporales (opcional)</li>
         <li>Soporte prioritario</li>
         <a href="https://gatekeeper-app.org/checkout?plan=PRO" class="btn plan-btn">Contratar Pro</a>
       </div>
@@ -391,7 +400,7 @@
 
   <!-- CTA FINAL -->
   <section class="final">
-    <h2>Moderniza tu garita hoy</h2>
+    <h2>Dale respaldo a tu administración hoy</h2>
     <p>Empieza con el plan gratuito, que no caduca, y digitaliza el control de acceso de tu comunidad en minutos. Sin tarjeta, sin instalaciones, sin contratos eternos.</p>
     <a href="https://gatekeeper-app.org/registro" class="btn btn-primary">Crear cuenta gratis →</a>
   </section>
