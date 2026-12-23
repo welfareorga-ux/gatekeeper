@@ -1,3 +1,4 @@
+import { culActivo } from "@/lib/cul/porteria"
 import { NextRequest, NextResponse } from "next/server"
 import { getServerSession } from "next-auth"
 import { authOptions } from "@/lib/auth"
@@ -61,7 +62,7 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
   if (session.user.rol !== "ADMIN" && visita.residenteId !== session.user.id) {
     return NextResponse.json({ error: "Sin permisos" }, { status: 403 })
   }
-  if (!visita.condominio?.exigirCul || !visita.esHuespedTemporal) {
+  if (!culActivo(visita.condominio) || !visita.esHuespedTemporal) {
     return NextResponse.json({ error: "Esta visita no requiere certificado" }, { status: 409 })
   }
   if (visita.estado !== EstadoVisita.PENDIENTE) {

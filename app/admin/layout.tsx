@@ -2,6 +2,7 @@ import { getServerSession } from "next-auth"
 import { redirect } from "next/navigation"
 import { authOptions } from "@/lib/auth"
 import { prisma } from "@/lib/prisma"
+import { culActivo } from "@/lib/cul/porteria"
 import { SidebarNav } from "@/components/layout/sidebar-nav"
 import { PlanGratisBanner } from "@/components/admin/plan-gratis-banner"
 import { EspacioPublicitario } from "@/components/ads/espacio-publicitario"
@@ -30,7 +31,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       },
     })
     enPlanGratis = condo?.plan === "GRATIS"
-    exigirCul = Boolean(condo?.exigirCul)
+    exigirCul = culActivo(condo)
     if (condo) {
       visitasUsadas = visitasUsadasEsteMes(condo)
       visitasExtra = saldoExtraVigente(condo)

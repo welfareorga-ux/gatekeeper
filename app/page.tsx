@@ -9,7 +9,7 @@ import {
   Shield, ShieldCheck, Lock, Car, Users, BarChart3, CheckCircle2,
   Bell, FileSpreadsheet, Phone, Mail, MapPin, Building2, QrCode,
   ScanLine, Clock, MessageCircle, Database, ClipboardList, KeyRound,
-  Zap, Headset, X, Smartphone,
+  Zap, Headset, X, Smartphone, FileCheck, UserCheck,
 } from "lucide-react"
 
 const WHATSAPP = "https://wa.me/51964462645"
@@ -95,7 +95,7 @@ export default async function RootPage() {
               </div>
               <div className="rounded-xl bg-white text-slate-900 p-4 space-y-3">
                 <div className="flex items-center gap-2 rounded-lg border px-3 py-2.5 text-sm text-slate-500">
-                  <ScanLine className="h-4 w-4" /> Buscar por placa o DNI…
+                  <ScanLine className="h-4 w-4" /> Buscar por placa o documento…
                 </div>
                 <div className="flex items-center gap-3 rounded-lg bg-slate-50 border p-3">
                   <div className="w-9 h-9 rounded-lg bg-green-500/15 flex items-center justify-center">
@@ -174,9 +174,9 @@ export default async function RootPage() {
           </div>
           <div className="grid sm:grid-cols-3 gap-6">
             {[
-              { n: "1", icon: Smartphone, t: "El residente autoriza", d: "Desde su celular, el residente registra a su visita con el DNI (y la placa, si viene en auto). Nadie entra sin que el residente lo autorice." },
+              { n: "1", icon: Smartphone, t: "El residente autoriza", d: "Desde su celular, el residente registra a su visita con el DNI o carné de extranjería (y la placa, si viene en auto). Nadie entra sin que el residente lo autorice." },
               { n: "2", icon: MessageCircle, t: "El visitante recibe su pase QR", d: "Gatekeeper genera un pase QR que el residente le envía por WhatsApp. Sin llamadas a la garita ni esperas." },
-              { n: "3", icon: CheckCircle2, t: "El vigilante confirma", d: "En la puerta, el vigilante escanea el QR o busca por DNI o placa y confirma el ingreso con un toque. Queda registrado quién entró, quién lo autorizó y cuándo." },
+              { n: "3", icon: CheckCircle2, t: "El vigilante confirma", d: "En la puerta, el vigilante escanea el QR o busca por documento o placa y confirma el ingreso con un toque. Queda registrado quién entró, quién lo autorizó y cuándo." },
             ].map((s) => {
               const Icon = s.icon
               return (
@@ -219,7 +219,7 @@ export default async function RootPage() {
               {
                 icon: Car, color: "text-green-500 bg-green-500/10",
                 title: "Vigilante",
-                description: "Verifica la visita en la puerta: busca por placa o DNI, o escanea el QR. Registra el ingreso y la salida con un toque, desde el móvil.",
+                description: "Verifica la visita en la puerta: busca por placa o documento, o escanea el QR. Registra el ingreso y la salida con un toque, desde el móvil.",
               },
               {
                 icon: BarChart3, color: "text-purple-500 bg-purple-500/10",
@@ -251,7 +251,7 @@ export default async function RootPage() {
         </div>
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {[
-            { icon: ScanLine, t: "Por placa o DNI", d: "Admite visitas en auto o a pie. Búsqueda al instante." },
+            { icon: ScanLine, t: "Por placa o documento", d: "En auto o a pie, con DNI o carné de extranjería. Búsqueda al instante." },
             { icon: QrCode, t: "QR por WhatsApp", d: "El residente envía el pase al visitante. La garita solo escanea." },
             { icon: Zap, t: "Sin hardware", d: "100% en la nube. Funciona desde cualquier celular o PC." },
             { icon: Building2, t: "Varios edificios", d: "Cada uno con su cuenta y su administrador, todos con el mismo sistema." },
@@ -271,6 +271,49 @@ export default async function RootPage() {
         </div>
       </section>
 
+      {/* ALQUILER TEMPORAL (CUL) */}
+      <section className="border-t bg-muted/30" id="alquiler-temporal">
+        <div className="container max-w-6xl mx-auto px-4 py-20">
+          <div className="grid lg:grid-cols-2 gap-12 items-center">
+            <div className="space-y-5">
+              <div className="inline-flex items-center gap-2 rounded-full bg-orange-500/10 text-orange-700 px-4 py-1.5 text-sm font-medium">
+                <UserCheck className="h-3.5 w-3.5" /> Opcional en el plan Pro
+              </div>
+              <h2 className="text-3xl font-bold">¿Tu edificio tiene Airbnb? Verifica a los huéspedes antes de que lleguen a la puerta</h2>
+              <p className="text-muted-foreground">
+                Si la junta lo decide, los huéspedes de alquiler temporal presentan su Certificado Único
+                Laboral (CUL), que emite gratis el Ministerio de Trabajo e informa si hay antecedentes
+                policiales, penales y judiciales.
+              </p>
+              <p className="text-sm text-muted-foreground">
+                Se activa a pedido de cada edificio y con el consentimiento del huésped. Gatekeeper no
+                consulta otras fuentes ni rechaza a nadie por sí solo.
+              </p>
+            </div>
+            <div className="space-y-4">
+              {[
+                { icon: FileCheck, t: "El residente sube el certificado", d: "Al registrar a su huésped, adjunta el CUL en PDF desde el celular." },
+                { icon: ShieldCheck, t: "Gatekeeper lo comprueba", d: "Revisa la firma digital del Ministerio, que el documento sea el del huésped, la vigencia y si registra antecedentes." },
+                { icon: Building2, t: "La administración decide", d: "Si algo no está en orden, la administración autoriza o no el ingreso. El vigilante solo ve si puede pasar, nunca el motivo." },
+              ].map((s) => {
+                const Icon = s.icon
+                return (
+                  <div key={s.t} className="flex gap-4 rounded-xl border bg-background p-5">
+                    <div className="h-fit p-3 rounded-lg bg-orange-500/10">
+                      <Icon className="h-5 w-5 text-orange-600" />
+                    </div>
+                    <div className="space-y-1">
+                      <h3 className="font-semibold">{s.t}</h3>
+                      <p className="text-muted-foreground text-sm leading-relaxed">{s.d}</p>
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* SEGURIDAD Y DATOS */}
       <section className="border-t bg-slate-900 text-white">
         <div className="container max-w-6xl mx-auto px-4 py-20">
@@ -281,7 +324,7 @@ export default async function RootPage() {
               </div>
               <h2 className="text-3xl font-bold">Tu información y la de tus residentes, protegidas</h2>
               <p className="text-slate-300">
-                Manejas datos sensibles como DNI y placas. Gatekeeper está construido para cuidarlos y
+                Manejas datos sensibles como documentos de identidad y placas. Gatekeeper está construido para cuidarlos y
                 cumplir con la Ley N° 29733 de Protección de Datos Personales del Perú.
               </p>
             </div>
@@ -326,7 +369,7 @@ export default async function RootPage() {
                   "Hasta 2 residentes",
                   "10 visitas al mes (+20 por S/ 19 si te faltan)",
                   "Pase QR por WhatsApp",
-                  "Acceso por placa o DNI",
+                  "Acceso por placa, DNI o carné de extranjería",
                   "Historial de 30 días",
                 ],
               },
@@ -342,6 +385,7 @@ export default async function RootPage() {
                   "Reportes y exportación",
                   "Historial completo",
                   "Empresas (coworking y oficinas)",
+                  "Verificación de huéspedes temporales con CUL (opcional)",
                   "Soporte prioritario",
                 ],
                 destacado: true,
@@ -515,7 +559,8 @@ export default async function RootPage() {
             { q: "¿Capacitan a mi personal?", a: "Sí. Ofrecemos onboarding y capacitación para vigilantes, residentes y administradores, para que arranquen sin complicaciones." },
             { q: "¿Hay contrato de permanencia?", a: "No. El plan Gratis no caduca y no pide tarjeta. Si pasas a Pro eliges pagar cada mes, cada 3 o 6 meses, o al año con descuento, y puedes cancelar cuando quieras." },
             { q: "¿Sirve para edificios y urbanizaciones, no solo condominios?", a: "Sí. Funciona en cualquier inmueble con vigilancia: condominios cerrados, edificios y complejos multifamiliares con vigilante, urbanizaciones y empresas que administran varios inmuebles." },
-            { q: "¿Cómo registra el vigilante a una visita?", a: "Por placa o DNI, o escaneando el código QR que el residente envió por WhatsApp. Registra ingreso y salida con un toque." },
+            { q: "¿Sirve si en mi edificio hay departamentos en Airbnb?", a: "Sí. Cada huésped queda registrado a nombre del residente que lo recibe. En el plan Pro, además, el edificio puede exigir a los huéspedes temporales el Certificado Único Laboral (CUL). Es opcional y se activa a pedido. Por ahora se admiten DNI y carné de extranjería, no pasaporte." },
+            { q: "¿Cómo registra el vigilante a una visita?", a: "Por placa, DNI o carné de extranjería, o escaneando el código QR que el residente envió por WhatsApp. Registra ingreso y salida con un toque." },
           ].map((item) => (
             <details key={item.q} className="rounded-xl border px-5 bg-background group">
               <summary className="flex items-center justify-between cursor-pointer py-4 font-semibold list-none">

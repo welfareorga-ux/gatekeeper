@@ -145,6 +145,8 @@ export async function degradarAGratis(condominioId: string, motivo: string) {
       data: {
         plan: "GRATIS", suscripcionEstado: "activa", activo: true, culqiSubscriptionId: null,
         cobroFallidoEn: null,
+        // El CUL es solo del plan Pro: si vuelve a Pro, se activa otra vez a pedido.
+        exigirCul: false,
         ...(condominio.plan === "PRO" ? { pasoAGratisEn: new Date() } : {}),
       },
     })

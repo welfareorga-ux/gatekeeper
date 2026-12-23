@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server"
-import { estadoCulPorteria, culPermiteIngreso, mensajeCulPorteria } from "@/lib/cul/porteria"
+import { culActivo, estadoCulPorteria, culPermiteIngreso, mensajeCulPorteria } from "@/lib/cul/porteria"
 import { getServerSession } from "next-auth"
 import { authOptions } from "@/lib/auth"
 import { withTenant } from "@/lib/tenant"
@@ -49,7 +49,7 @@ export async function POST(req: NextRequest) {
         nombreVisitante: true,
         vehiculos: { select: { id: true, placa: true } },
         residente: { select: { email: true, nombre: true } },
-        condominio: { select: { nombre: true, exigirCul: true } },
+        condominio: { select: { nombre: true, exigirCul: true, plan: true } },
         esHuespedTemporal: true,
         verificacionCul: { select: { estado: true } },
       },
@@ -65,7 +65,7 @@ export async function POST(req: NextRequest) {
 
     // Huésped temporal en una organización que exige CUL: sin verificación
     // aprobada no entra, aunque el vigilante intente registrarlo.
-    const cul = estadoCulPorteria(Boolean(visita.condominio?.exigirCul), visita)
+    const cul = estadoCulPorteria(culActivo(visita.condominio), visita)
     if (!culPermiteIngreso(cul)) {
       return { error: NextResponse.json({ error: mensajeCulPorteria(cul), cul }, { status: 409 }) }
     }

@@ -77,7 +77,7 @@ export function CondominiosCliente() {
     }
   }
 
-  // Adecuación a pedido: exigir el Certificado Único Laboral a huéspedes temporales.
+  // Opción del plan Pro, a pedido: exigir el Certificado Único Laboral a huéspedes temporales.
   async function toggleCul(c: Condominio) {
     const nuevo = !c.exigirCul
     setCondominios((prev) => prev.map((x) => x.id === c.id ? { ...x, exigirCul: nuevo } : x))
@@ -103,7 +103,7 @@ export function CondominiosCliente() {
         body: JSON.stringify({ plan }),
       })
       if (!res.ok) { toast.error("Error al actualizar plan"); return }
-      setCondominios((prev) => prev.map((x) => x.id === c.id ? { ...x, plan: plan as Condominio["plan"] } : x))
+      setCondominios((prev) => prev.map((x) => x.id === c.id ? { ...x, plan: plan as Condominio["plan"], exigirCul: plan === "PRO" && x.exigirCul } : x))
       toast.success("Plan actualizado")
     } catch {
       toast.error("Error de conexión")
@@ -196,7 +196,7 @@ export function CondominiosCliente() {
                 <TableHead>Visitas</TableHead>
                 <TableHead>Plan</TableHead>
                 <TableHead>Registro</TableHead>
-                <TableHead className="text-center" title="Exigir Certificado Único Laboral a huéspedes temporales">CUL</TableHead>
+                <TableHead className="text-center" title="Exigir Certificado Único Laboral a huéspedes temporales (solo plan Pro)">CUL</TableHead>
                 <TableHead className="text-center">Activo</TableHead>
                 <TableHead></TableHead>
               </TableRow>
@@ -226,7 +226,12 @@ export function CondominiosCliente() {
                     </TableCell>
                     <TableCell className="text-xs text-muted-foreground whitespace-nowrap">{formatFecha(c.createdAt)}</TableCell>
                     <TableCell className="text-center">
-                      <Switch checked={c.exigirCul} onCheckedChange={() => toggleCul(c)} aria-label="Exigir CUL" />
+                      <Switch
+                        checked={c.plan === "PRO" && c.exigirCul}
+                        disabled={c.plan !== "PRO"}
+                        onCheckedChange={() => toggleCul(c)}
+                        aria-label={c.plan === "PRO" ? "Exigir CUL" : "Exigir CUL (solo plan Pro)"}
+                      />
                     </TableCell>
                     <TableCell className="text-center">
                       <Switch checked={c.activo} onCheckedChange={() => toggleActivo(c)} />

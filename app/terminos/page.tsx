@@ -60,7 +60,7 @@ export default function TerminosPage() {
             <p>Los planes disponibles y sus tarifas mensuales son:</p>
             <ul className="list-disc pl-6 space-y-1">
               <li><strong>Plan Gratis:</strong> S/ 0.00 — 1 administrador, 1 vigilante, hasta 2 residentes, 10 visitas al mes, historial de 30 días. Sin fecha de vencimiento. Los cupos de vigilante y residentes son acumulativos: cada alta cuenta aunque después se elimine o desactive a esa persona, y el correo de un usuario ya creado no se puede cambiar. Las visitas se cuentan por mes calendario (hora de Lima) e incluyen las canceladas. Las visitas, turnos y registros de actividad con más de 30 días se eliminan de forma permanente y no se pueden recuperar.</li>
-              <li><strong>Plan Pro:</strong> residentes y vigilantes ilimitados, historial completo, reportes, notificaciones por correo y empresas. Se paga en uno de estos periodos, que se renuevan al mismo precio: S/ 89.00 al mes; S/ 254.00 cada 3 meses (5% de descuento); S/ 480.00 cada 6 meses (10% de descuento); o S/ 890.00 al año (equivale a 2 meses gratis). En los periodos de 3, 6 y 12 meses, si se cancela, el acceso sigue hasta el final del periodo pagado y no se devuelven los meses restantes.</li>
+              <li><strong>Plan Pro:</strong> residentes y vigilantes ilimitados, historial completo, reportes, notificaciones por correo, empresas y, a pedido, verificación de certificados de huéspedes (sección 10). Se paga en uno de estos periodos, que se renuevan al mismo precio: S/ 89.00 al mes; S/ 254.00 cada 3 meses (5% de descuento); S/ 480.00 cada 6 meses (10% de descuento); o S/ 890.00 al año (equivale a 2 meses gratis). En los periodos de 3, 6 y 12 meses, si se cancela, el acceso sigue hasta el final del periodo pagado y no se devuelven los meses restantes.</li>
               <li><strong>Paquete de 20 visitas extra (solo plan Gratis):</strong> S/ 19.00 (pago único) — se usa solo cuando se agotan las visitas incluidas del mes y vence al terminar el mes calendario (hora de Lima) en que se compró. Las visitas no usadas se pierden y no se reembolsan.</li>
               <li><strong>Onboarding y Configuración:</strong> S/ 59.00 (pago único) — implementación inicial del sistema.</li>
               <li><strong>Capacitación del Personal:</strong> S/ 29.00 (pago único) — sesión de capacitación para vigilantes y administradores.</li>
@@ -105,7 +105,7 @@ export default function TerminosPage() {
               mantiene el administrador y se conservan los vigilantes y residentes más antiguos hasta el
               límite del plan Gratis; los demás usuarios se eliminan de forma permanente junto con sus
               visitas. Las empresas configuradas dejan de aplicarse y se conservan durante 30 días: si
-              la organización vuelve a Pro en ese plazo se recuperan; después se eliminan. Antes de que termine el plan Pro recomendamos
+              la organización vuelve a Pro en ese plazo se recuperan; después se eliminan. La verificación de certificados de huéspedes se desactiva. Antes de que termine el plan Pro recomendamos
               <strong> exportar la información</strong> y <strong>eliminar desde el panel los vigilantes y
               residentes que no necesites</strong>, para que se queden exactamente los que tú elijas dentro
               del límite del plan Gratis.
@@ -119,8 +119,8 @@ export default function TerminosPage() {
               el servicio no se suspende con el paso del tiempo. Al alcanzar sus límites (usuarios o
               visitas del mes), la plataforma impide registrar más hasta el mes siguiente, hasta comprar
               un paquete de visitas extra o hasta contratar el plan Pro. El aviso por correo al residente,
-              los reportes con exportación y la gestión de Empresas (coworking y oficinas) son exclusivos
-              del plan Pro.
+              los reportes con exportación, la gestión de Empresas (coworking y oficinas) y la verificación
+              de certificados de huéspedes (sección 10) son exclusivos del plan Pro.
             </p>
           </section>
 
@@ -168,7 +168,7 @@ export default function TerminosPage() {
           <section className="space-y-3">
             <h2 className="text-xl font-semibold">10. Verificación de certificados de huéspedes (servicio opcional)</h2>
             <p>
-              Gatekeeper ofrece, solo a pedido de la organización, la verificación automática del
+              Gatekeeper ofrece, dentro del plan Pro y solo a pedido de la organización, la verificación automática del
               Certificado Único Laboral (CUL) que emite el Ministerio de Trabajo y Promoción del Empleo,
               para huéspedes de alquiler temporal. Al activarlo, la organización acepta lo siguiente:
             </p>

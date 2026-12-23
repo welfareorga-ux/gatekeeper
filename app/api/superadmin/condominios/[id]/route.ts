@@ -5,13 +5,15 @@ import { NextResponse } from "next/server"
 import { z } from "zod"
 import { runAsAdmin } from "@/lib/tenant"
 
+const SOLO_PRO = "El CUL solo está disponible en el plan Pro"
+
 const schema = z.object({
   activo: z.boolean().optional(),
   plan: z.enum(["GRATIS", "PRO"]).optional(),
   nombre: z.string().min(3).optional(),
   ruc: z.string().optional(),
   telefono: z.string().optional(),
-  /** Adecuación a pedido: exigir CUL a los huéspedes de alquiler temporal. */
+  /** Opción del plan Pro, a pedido: exigir CUL a los huéspedes de alquiler temporal. */
   exigirCul: z.boolean().optional(),
 })
 
@@ -27,9 +29,18 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
     return NextResponse.json({ error: result.error.issues[0].message }, { status: 400 })
   }
 
+  const data = { ...result.data }
+  if (data.plan === "GRATIS") {
+    if (data.exigirCul) return NextResponse.json({ error: SOLO_PRO }, { status: 409 })
+    data.exigirCul = false
+  } else if (data.exigirCul && data.plan !== "PRO") {
+    const actual = await prisma.condominio.findUnique({ where: { id: params.id }, select: { plan: true } })
+    if (actual?.plan !== "PRO") return NextResponse.json({ error: SOLO_PRO }, { status: 409 })
+  }
+
   const condominio = await prisma.condominio.update({
     where: { id: params.id },
-    data: result.data,
+    data,
   })
 
   return NextResponse.json(condominio)

@@ -1,3 +1,4 @@
+import { culActivo } from "@/lib/cul/porteria"
 import { NextRequest, NextResponse } from "next/server"
 import { getServerSession } from "next-auth"
 import { authOptions } from "@/lib/auth"
@@ -116,7 +117,7 @@ export async function POST(req: NextRequest) {
         fechaProgramada: fechaBase, horaInicio: fechaInicioFull, horaFin: fechaFinFull,
         esRecurrente: esRecurrente ?? false,
         // La marca solo tiene efecto donde se exige CUL; en otro caso se ignora.
-        esHuespedTemporal: Boolean(esHuespedTemporal && condominio?.exigirCul),
+        esHuespedTemporal: Boolean(esHuespedTemporal && culActivo(condominio)),
         ...(vehiculos.length > 0 ? {
           vehiculos: { create: vehiculos.map((veh) => ({ placa: veh.placa || null, marca: veh.marca || null, modelo: veh.modelo || null, color: veh.color || null })) },
         } : {}),

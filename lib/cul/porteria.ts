@@ -1,4 +1,4 @@
-import type { EstadoCul } from "@prisma/client"
+import type { EstadoCul, PlanType } from "@prisma/client"
 
 /**
  * Lo que la portería necesita saber del CUL de una visita, sin datos sensibles.
@@ -6,6 +6,14 @@ import type { EstadoCul } from "@prisma/client"
  * no lo exige).
  */
 export type EstadoCulPorteria = "FALTA" | EstadoCul | null
+
+/**
+ * El CUL es una opción del plan Pro: hace falta el interruptor de la
+ * organización (exigirCul) Y el plan. Única regla para todo el sistema.
+ */
+export function culActivo(condominio: { exigirCul: boolean; plan: PlanType } | null | undefined): boolean {
+  return Boolean(condominio?.exigirCul && condominio.plan === "PRO")
+}
 
 export function estadoCulPorteria(
   exigirCul: boolean,
@@ -38,15 +46,15 @@ export function mensajeCulPorteria(estado: EstadoCulPorteria): string | null {
 export const SELECT_CUL_PORTERIA = { select: { estado: true } } as const
 
 type ConCul = { esHuespedTemporal: boolean; verificacionCul?: { estado: EstadoCul } | null }
-type TxCondominio = { condominio: { findUnique: (args: { where: { id: string }; select: { exigirCul: true } }) => Promise<{ exigirCul: boolean } | null> } }
+type TxCondominio = { condominio: { findUnique: (args: { where: { id: string }; select: { exigirCul: true; plan: true } }) => Promise<{ exigirCul: boolean; plan: PlanType } | null> } }
 
 /**
  * Reemplaza la verificación completa por el estado que ve la portería (`cul`).
  * Así las búsquedas del vigilante nunca devuelven motivos ni fechas del CUL.
  */
 export async function anotarCulPorteria<T extends ConCul>(tx: TxCondominio, condominioId: string, visitas: T[]) {
-  const condominio = await tx.condominio.findUnique({ where: { id: condominioId }, select: { exigirCul: true } })
-  const exigir = Boolean(condominio?.exigirCul)
+  const condominio = await tx.condominio.findUnique({ where: { id: condominioId }, select: { exigirCul: true, plan: true } })
+  const exigir = culActivo(condominio)
   return visitas.map(({ verificacionCul, ...resto }) => ({
     ...resto,
     cul: estadoCulPorteria(exigir, { esHuespedTemporal: resto.esHuespedTemporal, verificacionCul }),

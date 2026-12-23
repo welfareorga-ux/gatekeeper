@@ -1,6 +1,7 @@
 import { getServerSession } from "next-auth"
 import { authOptions } from "@/lib/auth"
 import { prisma } from "@/lib/prisma"
+import { culActivo } from "@/lib/cul/porteria"
 import { NuevaVisitaForm } from "./nueva-visita-form"
 
 export const metadata = { title: "Nueva Visita — Gatekeeper" }
@@ -9,7 +10,7 @@ export default async function NuevaVisitaPage() {
   const session = await getServerSession(authOptions)
   const condominioId = session?.user.condominioId
   const condo = condominioId
-    ? await prisma.condominio.findUnique({ where: { id: condominioId }, select: { exigirCul: true } })
+    ? await prisma.condominio.findUnique({ where: { id: condominioId }, select: { exigirCul: true, plan: true } })
     : null
 
   return (
@@ -20,7 +21,7 @@ export default async function NuevaVisitaPage() {
           Pre-registra a tu visitante para agilizar el ingreso por la portería.
         </p>
       </div>
-      <NuevaVisitaForm exigirCul={Boolean(condo?.exigirCul)} />
+      <NuevaVisitaForm exigirCul={culActivo(condo)} />
     </div>
   )
 }

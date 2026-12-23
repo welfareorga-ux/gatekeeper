@@ -2,6 +2,7 @@ import { getServerSession } from "next-auth"
 import { redirect } from "next/navigation"
 import { authOptions } from "@/lib/auth"
 import { prisma } from "@/lib/prisma"
+import { culActivo } from "@/lib/cul/porteria"
 import { withTenant } from "@/lib/tenant"
 import { TEXTO_MOTIVO, type MotivoCul } from "@/lib/cul/evaluar"
 import { CulCliente, type CulPendiente, type CulDecidido } from "./cul-cliente"
@@ -13,7 +14,7 @@ export default async function CulPage() {
   const condominioId = session?.user.condominioId
   if (!condominioId) redirect("/no-autorizado")
 
-  const condo = await prisma.condominio.findUnique({ where: { id: condominioId }, select: { exigirCul: true } })
+  const condo = await prisma.condominio.findUnique({ where: { id: condominioId }, select: { exigirCul: true, plan: true } })
 
   const hace30 = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000)
   const visita = {
@@ -69,9 +70,9 @@ export default async function CulPage() {
           con la administración.
         </p>
       </div>
-      {!condo?.exigirCul && (
+      {!culActivo(condo) && (
         <p className="rounded-lg border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm">
-          Esta función no está activada para tu edificio. Escríbenos si quieres usarla.
+          Esta función no está activada para tu edificio. Es una opción del plan Pro: escríbenos si quieres usarla.
         </p>
       )}
       <CulCliente pendientes={listaPendientes} decididos={listaDecididos} />
