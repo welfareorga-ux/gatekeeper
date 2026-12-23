@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest"
 import { existsSync, readFileSync } from "node:fs"
 import { interpretarTextoCul } from "./leer"
-import { evaluarCul, mismoDocumento } from "./evaluar"
+import { evaluarCul, mismoDocumento, avisosParaResidente } from "./evaluar"
 import { verificarFirmaCul, type ResultadoFirma } from "./firma"
 
 // Texto con la misma forma que extrae unpdf de un CUL real, con datos inventados.
@@ -139,5 +139,24 @@ describe("verificarFirmaCul", () => {
     const alterado = Buffer.from(pdf)
     alterado[1000] ^= 1
     expect(verificarFirmaCul(alterado).valida).toBe(false)
+  })
+})
+
+describe("avisosParaResidente", () => {
+  it("en revisión explica qué hacer y marca si se puede corregir", () => {
+    const r = avisosParaResidente("EN_REVISION", ["VENCIDO", "REGISTRA_ANTECEDENTES"])
+    expect(r.corregible).toBe(true)
+    expect(r.avisos).toHaveLength(2)
+    expect(r.avisos[0]).toMatch(/súbelo/)
+    expect(r.avisos[1]).toMatch(/registra antecedentes.*administración decidirá/)
+  })
+  it("solo antecedentes no es corregible", () => {
+    expect(avisosParaResidente("EN_REVISION", ["REGISTRA_ANTECEDENTES"]).corregible).toBe(false)
+  })
+  it("ya decidido muestra el motivo sin instrucciones", () => {
+    expect(avisosParaResidente("RECHAZADO", ["REGISTRA_ANTECEDENTES"]).avisos).toEqual(["El certificado registra antecedentes"])
+  })
+  it("verificado no muestra avisos", () => {
+    expect(avisosParaResidente("VERIFICADO", []).avisos).toEqual([])
   })
 })

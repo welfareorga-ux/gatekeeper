@@ -29,15 +29,41 @@ export const TEXTO_MOTIVO: Record<MotivoCul, string> = {
   INFORMACION_INCOMPLETA: "Falta algún resultado de antecedentes o pide actualizar información",
 }
 
-/**
- * Motivos que el residente puede corregir subiendo otro archivo. Los demás
- * (registra antecedentes, información incompleta) solo los ve la administración.
- */
+/** Motivos que el residente puede corregir subiendo otro archivo. */
 export const MOTIVOS_CORREGIBLES: readonly MotivoCul[] = ["FIRMA_INVALIDA", "NO_ES_CUL", "DOCUMENTO_NO_COINCIDE", "VENCIDO"]
 
-/** Textos que puede ver el residente: solo lo que él puede arreglar. */
-export function avisosParaResidente(motivos: readonly string[]): string[] {
-  return MOTIVOS_CORREGIBLES.filter((m) => motivos.includes(m)).map((m) => TEXTO_MOTIVO[m])
+/** Motivos que solo puede resolver la administración. */
+const MOTIVOS_ADMINISTRACION: readonly MotivoCul[] = ["REGISTRA_ANTECEDENTES", "INFORMACION_INCOMPLETA"]
+
+const QUE_HACER_ADMINISTRACION: Partial<Record<MotivoCul, string>> = {
+  REGISTRA_ANTECEDENTES: "La administración decidirá si autoriza el ingreso",
+  INFORMACION_INCOMPLETA: "La administración debe revisarlo; no hay nada que corregir por tu parte",
+}
+
+/**
+ * Lo que ve el residente que registró al huésped. El huésped autoriza en el
+ * consentimiento que su anfitrión conozca el resultado, incluso si registra
+ * antecedentes; nadie más lo ve (ni vigilancia ni otros residentes).
+ *
+ * - En revisión: cada motivo con lo que toca hacer.
+ * - Ya decidido: solo los motivos, para que se distinga por qué se revisó.
+ */
+export function avisosParaResidente(estado: string, motivos: readonly string[]): { avisos: string[]; corregible: boolean } {
+  const corregibles = MOTIVOS_CORREGIBLES.filter((m) => motivos.includes(m))
+  const deAdministracion = MOTIVOS_ADMINISTRACION.filter((m) => motivos.includes(m))
+  if (estado === "EN_REVISION") {
+    return {
+      avisos: [
+        ...corregibles.map((m) => `${TEXTO_MOTIVO[m]}. Pide al huésped uno nuevo y súbelo`),
+        ...deAdministracion.map((m) => `${TEXTO_MOTIVO[m]}. ${QUE_HACER_ADMINISTRACION[m]}`),
+      ],
+      corregible: corregibles.length > 0,
+    }
+  }
+  if (estado === "APROBADO" || estado === "RECHAZADO") {
+    return { avisos: [...corregibles, ...deAdministracion].map((m) => TEXTO_MOTIVO[m]), corregible: false }
+  }
+  return { avisos: [], corregible: false }
 }
 
 export interface ResultadoEvaluacion {

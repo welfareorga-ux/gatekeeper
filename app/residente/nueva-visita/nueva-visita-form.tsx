@@ -419,8 +419,10 @@ export function NuevaVisitaForm({ exigirCul = false }: { exigirCul?: boolean }) 
                       onCheckedChange={(v) => setConsentimientoCul(v === true)}
                     />
                     <Label htmlFor="consentimiento-cul" className="cursor-pointer text-sm leading-snug">
-                      El huésped me entregó su certificado y autorizó que el edificio lo use solo para
-                      verificar su ingreso (Ley 29733). La plataforma guarda el resultado; el documento, solo mientras la administración lo revisa.
+                      El huésped me entregó su certificado y autorizó que el edificio lo use para
+                      verificar su ingreso y que yo, como su anfitrión, conozca el resultado, incluso si registra
+                      antecedentes (Ley 29733). La plataforma guarda el resultado; el documento, solo mientras la
+                      administración lo revisa.
                     </Label>
                   </div>
                   {errors.consentimientoCul && <p className="text-xs text-destructive">{errors.consentimientoCul}</p>}

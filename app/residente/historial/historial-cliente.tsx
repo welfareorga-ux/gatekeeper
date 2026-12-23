@@ -230,7 +230,7 @@ export function HistorialCliente() {
                     )}
                     {v.verificacionCul?.avisos?.map((aviso) => (
                       <p key={aviso} className="text-xs text-muted-foreground mt-0.5 max-w-[16rem]">
-                        {aviso}. Pide al huésped uno nuevo y súbelo.
+                        {aviso}.
                       </p>
                     ))}
                     {v.registros?.[0] && (

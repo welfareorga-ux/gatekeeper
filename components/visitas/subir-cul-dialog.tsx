@@ -64,7 +64,7 @@ export function SubirCulDialog({ visita, onClose, onSubido }: Props) {
           <div className="flex items-start space-x-2">
             <Checkbox id="consentimiento-historial" checked={consentimiento} onCheckedChange={(v) => setConsentimiento(v === true)} />
             <Label htmlFor="consentimiento-historial" className="cursor-pointer text-sm leading-snug">
-              El huésped me entregó su certificado y autorizó que el edificio lo use solo para verificar su ingreso (Ley 29733).
+              El huésped me entregó su certificado y autorizó que el edificio lo use para verificar su ingreso y que yo, como su anfitrión, conozca el resultado, incluso si registra antecedentes (Ley 29733).
             </Label>
           </div>
         </div>

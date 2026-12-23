@@ -12,7 +12,7 @@ export async function subirCul(visitaId: string, archivo: File): Promise<{ ok: b
     return {
       ok: true,
       estado: data.estado,
-      mensaje: avisos.length
+      mensaje: data.corregible
         ? "El certificado no pasó la verificación. Puedes subir otro o esperar a la administración"
         : "La administración revisará el certificado antes del ingreso",
       avisos,

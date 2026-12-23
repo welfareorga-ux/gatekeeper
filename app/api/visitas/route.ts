@@ -45,8 +45,8 @@ export async function GET(req: NextRequest) {
           orderBy: { fechaHoraIngreso: "desc" },
           take: 1,
         },
-        // Los motivos se leen aquí pero no salen tal cual: abajo se reducen a
-        // los avisos corregibles. El PDF solo se ve en el panel de administración.
+        // Los motivos salen como avisos para el anfitrión (ver avisosParaResidente).
+        // El PDF solo se ve en el panel de administración.
         verificacionCul: { select: { estado: true, motivos: true } },
       },
       orderBy: { createdAt: "desc" },
@@ -56,13 +56,13 @@ export async function GET(req: NextRequest) {
     tx.visita.count({ where }),
   ]))
 
-  // El anfitrión es quien explica al huésped por qué no puede pasar: ve lo que
-  // se puede corregir (vencido, otro documento...), nunca si registra antecedentes.
+  // El anfitrión es quien explica al huésped por qué no puede pasar. El huésped
+  // lo autorizó en el consentimiento; vigilancia no recibe estos avisos.
   const visitasConAvisos = visitas.map(({ verificacionCul, ...resto }) => ({
     ...resto,
     verificacionCul: verificacionCul && {
       estado: verificacionCul.estado,
-      avisos: verificacionCul.estado === "EN_REVISION" ? avisosParaResidente(verificacionCul.motivos) : [],
+      avisos: avisosParaResidente(verificacionCul.estado, verificacionCul.motivos).avisos,
     },
   }))
 

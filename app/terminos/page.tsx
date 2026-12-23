@@ -155,10 +155,13 @@ export default function TerminosPage() {
               antecedentes; no se leen ni se guardan el domicilio, la trayectoria educativa ni la
               experiencia laboral. Se conserva el resultado de la verificación junto con la visita. El
               archivo PDF se guarda solo mientras la administración lo revisa: se borra al verificarse,
-              al decidir la administración o, a más tardar, siete días después de la visita. Solo los
-              administradores de la organización pueden ver el motivo y el PDF; el personal de vigilancia
-              ve únicamente si el huésped puede ingresar. Estos datos no se usan con ningún otro fin ni se
-              comparten con terceros.
+              al decidir la administración o, a más tardar, siete días después de la visita. Los
+              administradores de la organización pueden ver el motivo y el PDF. El residente que registró
+              al huésped ve el resultado y el motivo (por ejemplo, que el certificado venció o que registra
+              antecedentes), para que pueda informarle; el huésped lo autoriza al dar su consentimiento. El
+              personal de vigilancia y los demás residentes no ven el motivo: la vigilancia ve únicamente si
+              el huésped puede ingresar. Estos datos no se usan con ningún otro fin ni se comparten con
+              terceros.
             </p>
           </section>
 
@@ -200,7 +203,7 @@ export default function TerminosPage() {
                 <strong>Obligaciones de la organización.</strong> Contar con una base legal para exigir el
                 certificado (por ejemplo, su reglamento interno o un acuerdo de junta); obtener, por sí o
                 mediante el residente que registra al huésped, el consentimiento previo, informado, expreso
-                e inequívoco del titular; informarle la finalidad; atender sus derechos de acceso,
+                e inequívoco del titular, incluido que su anfitrión conozca el resultado; informarle la finalidad; atender sus derechos de acceso,
                 rectificación, cancelación y oposición; usar el resultado solo para controlar el ingreso;
                 mantenerlo en reserva, y no aplicar criterios discriminatorios. El residente que sube un
                 certificado declara contar con el consentimiento de su titular.

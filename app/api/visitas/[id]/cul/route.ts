@@ -101,7 +101,6 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
 
   return NextResponse.json({
     estado: resultado.estado,
-    // El residente ve lo que puede arreglar; el resto queda para la administración.
-    avisos: avisosParaResidente(resultado.motivos),
+    ...avisosParaResidente(resultado.estado, resultado.motivos),
   })
 }
