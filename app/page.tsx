@@ -279,16 +279,17 @@ export default async function RootPage() {
               <div className="inline-flex items-center gap-2 rounded-full bg-orange-500/10 text-orange-700 px-4 py-1.5 text-sm font-medium">
                 <UserCheck className="h-3.5 w-3.5" /> Opcional en el plan Pro
               </div>
-              <h2 className="text-3xl font-bold">¿Tu edificio tiene Airbnb? Agrega filtros de seguridad al ingreso</h2>
+              <h2 className="text-3xl font-bold">¿Tu edificio tiene Airbnb? Agrega un filtro de seguridad al ingreso</h2>
               <p className="text-muted-foreground">
                 Los huéspedes de alquiler temporal pueden pasar por un control adicional antes de llegar a
-                la puerta, según las reglas que apruebe tu junta. Lo activamos a pedido de cada edificio.
+                la puerta. Es una función opcional de Gatekeeper: tu junta decide si la usa y nosotros la
+                activamos.
               </p>
             </div>
             <div className="space-y-4">
               {[
                 { icon: UserCheck, t: "Un responsable por huésped", d: "Cada huésped queda registrado a nombre del residente que lo recibe." },
-                { icon: ShieldCheck, t: "Control antes del ingreso", d: "El huésped pasa por el filtro del edificio antes de que la portería pueda registrar su entrada." },
+                { icon: ShieldCheck, t: "Control antes del ingreso", d: "El huésped pasa por este filtro antes de que la portería pueda registrar su entrada." },
                 { icon: Building2, t: "Tu administración decide", d: "Los casos por revisar los resuelve la administración. El vigilante solo ve si puede pasar." },
               ].map((s) => {
                 const Icon = s.icon
@@ -380,7 +381,7 @@ export default async function RootPage() {
                   "Reportes y exportación",
                   "Historial completo",
                   "Empresas (coworking y oficinas)",
-                  "Filtros de ingreso para huéspedes temporales (opcional)",
+                  "Filtro de ingreso para huéspedes temporales (opcional)",
                   "Soporte prioritario",
                 ],
                 destacado: true,

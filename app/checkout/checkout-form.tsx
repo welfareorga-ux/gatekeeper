@@ -27,7 +27,7 @@ const PLANES = {
       "Reportes y exportación",
       "Historial completo",
       "Empresas (coworking y oficinas)",
-      "Filtros de ingreso para huéspedes temporales (opcional)",
+      "Filtro de ingreso para huéspedes temporales (opcional)",
       "Soporte prioritario",
     ],
   },
