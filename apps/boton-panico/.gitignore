@@ -1,0 +1,7 @@
+# Clave de firma: NUNCA subir
+firma.jks
+firma.properties
+# Generados
+/build/
+*.apk
+*.idsig

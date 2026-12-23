@@ -1,0 +1,16 @@
+IMPORTANTE: ARCHIVOS DE FIRMA DEL APK — NO BORRAR
+
+En esta carpeta hay dos archivos que NO están en GitHub (Git los ignora a propósito):
+
+  firma.jks          La clave que firma Panico.apk. Android la usa para comprobar
+                     que cada actualización viene del mismo autor.
+  firma.properties   La contraseña de firma.jks (línea CLAVE=...).
+
+Sin estos dos archivos NO se puede actualizar la app en los celulares donde ya
+está instalada: habría que desinstalarla y volver a instalarla en cada uno.
+
+- build.sh los necesita para generar Panico.apk.
+- Se guardan aquí, en la carpeta sincronizada con OneDrive. No hay otra copia.
+- No los compartas ni los subas a GitHub, a correos ni a chats.
+- Si los borras de esta carpeta, OneDrive también los borra de la nube.
+  Se pueden recuperar desde la papelera de reciclaje de OneDrive (30 días).
