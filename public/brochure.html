@@ -9,63 +9,64 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Gatekeeper — Control de Acceso para Condominios, Edificios y Urbanizaciones</title>
 <style>
+  @font-face{font-family:"Geist";src:url("fonts/GeistVF.woff") format("woff");font-weight:100 900;font-display:swap;}
   :root{
-    --azul:#0B2A4A;
-    --azul2:#143d68;
-    --acento:#1FA2A6;
-    --acento2:#27c4c9;
-    --dorado:#E9B949;
-    --gris:#5b6b7b;
-    --gris-claro:#f4f6f9;
+    /* Marca Gatekeeper: azul noche + naranja (igual que la web y el logo) */
+    --azul:#0F172A;
+    --azul2:#1E293B;
+    --acento:#EA580C;
+    --acento2:#FB923C;
+    --acento-txt:#C2410C;
+    --gris:#52607A;
+    --gris-claro:#F8FAFC;
     --linea:#e2e8f0;
   }
   *{margin:0;padding:0;box-sizing:border-box;}
   html{scroll-behavior:smooth;}
   body{
-    font-family:'Segoe UI',-apple-system,Roboto,Helvetica,Arial,sans-serif;
-    color:#1c2733;line-height:1.6;background:#fff;-webkit-font-smoothing:antialiased;
+    font-family:'Geist','Segoe UI',-apple-system,Roboto,Helvetica,Arial,sans-serif;
+    color:#0F172A;line-height:1.6;background:#fff;-webkit-font-smoothing:antialiased;
   }
   .page{max-width:1000px;margin:0 auto;}
   h1,h2,h3{line-height:1.2;}
   section{padding:64px 56px;}
   .eyebrow{
     text-transform:uppercase;letter-spacing:3px;font-size:12px;font-weight:700;
-    color:var(--acento);margin-bottom:14px;
+    color:var(--acento-txt);margin-bottom:14px;
   }
 
   /* ---------- HERO ---------- */
   .hero{
-    background:linear-gradient(135deg,var(--azul) 0%,var(--azul2) 55%,#0e3257 100%);
+    background:linear-gradient(135deg,var(--azul) 0%,var(--azul2) 60%,#111C33 100%);
     color:#fff;padding:72px 56px 76px;position:relative;overflow:hidden;
   }
   .hero::after{
     content:"";position:absolute;right:-120px;top:-120px;width:420px;height:420px;
-    background:radial-gradient(circle,rgba(31,162,166,.35),transparent 70%);
+    background:radial-gradient(circle,rgba(234,88,12,.35),transparent 70%);
   }
   .brand{display:flex;align-items:center;gap:14px;margin-bottom:54px;position:relative;z-index:2;}
   .logo{
-    width:52px;height:52px;border-radius:13px;
-    background:linear-gradient(135deg,var(--acento),var(--acento2));
-    display:flex;align-items:center;justify-content:center;font-size:26px;
-    box-shadow:0 8px 24px rgba(31,162,166,.45);
+    width:56px;height:56px;border-radius:13px;
+    box-shadow:0 8px 24px rgba(234,88,12,.45);
   }
+  .logo svg,.fbrand svg{display:block;width:100%;height:100%;}
   .brand-name{font-size:24px;font-weight:800;letter-spacing:.5px;}
-  .brand-tag{font-size:12px;color:#9fc0d8;letter-spacing:1px;}
+  .brand-tag{font-size:12px;color:#94A3B8;letter-spacing:1px;}
   .hero h1{font-size:46px;font-weight:800;max-width:680px;position:relative;z-index:2;}
   .hero h1 span{color:var(--acento2);}
-  .hero p.lead{font-size:19px;color:#cdddea;max-width:600px;margin-top:22px;position:relative;z-index:2;}
+  .hero p.lead{font-size:19px;color:#CBD5E1;max-width:600px;margin-top:22px;position:relative;z-index:2;}
   .hero-cta{margin-top:36px;display:flex;gap:16px;flex-wrap:wrap;position:relative;z-index:2;}
   .btn{
     display:inline-block;padding:14px 30px;border-radius:10px;font-weight:700;
     text-decoration:none;font-size:15px;transition:.2s;
   }
-  .btn-primary{background:var(--acento);color:#fff;box-shadow:0 8px 22px rgba(31,162,166,.4);}
+  .btn-primary{background:var(--acento);color:#fff;box-shadow:0 8px 22px rgba(234,88,12,.4);}
   .btn-ghost{border:1.5px solid rgba(255,255,255,.35);color:#fff;}
   .hero-stats{
     display:flex;gap:48px;margin-top:54px;position:relative;z-index:2;flex-wrap:wrap;
   }
   .stat strong{display:block;font-size:30px;color:#fff;font-weight:800;}
-  .stat span{font-size:13px;color:#9fc0d8;}
+  .stat span{font-size:13px;color:#94A3B8;}
 
   /* ---------- PROBLEMA ---------- */
   .problema{background:var(--gris-claro);}
@@ -77,10 +78,10 @@
     content:"✕";position:absolute;left:0;color:#e05a5a;font-weight:800;
   }
   .solucion-box{
-    background:#fff;border:1px solid var(--linea);border-radius:16px;padding:32px;
-    box-shadow:0 12px 36px rgba(11,42,74,.07);
+    background:#fff;border:1px solid var(--linea);border-radius:16px;padding:32px;border-top:4px solid var(--acento);
+    box-shadow:0 12px 36px rgba(15,23,42,.07);
   }
-  .solucion-box h3{color:var(--acento);font-size:17px;margin-bottom:14px;}
+  .solucion-box h3{color:var(--acento-txt);font-size:17px;margin-bottom:14px;}
   .solucion-box li{padding:8px 0 8px 30px;position:relative;list-style:none;font-weight:500;}
   .solucion-box li::before{content:"✓";position:absolute;left:0;color:var(--acento);font-weight:800;}
 
@@ -93,14 +94,14 @@
     border:1px solid var(--linea);border-radius:16px;padding:30px 26px;
     transition:.25s;background:#fff;
   }
-  .role-card:hover{transform:translateY(-6px);box-shadow:0 18px 40px rgba(11,42,74,.1);}
+  .role-card:hover{transform:translateY(-6px);box-shadow:0 18px 40px rgba(15,23,42,.1);}
   .role-ico{
     width:52px;height:52px;border-radius:12px;display:flex;align-items:center;
     justify-content:center;font-size:24px;margin-bottom:18px;
   }
-  .ico-res{background:#e7f6f6;}
-  .ico-vig{background:#fdf3dc;}
-  .ico-adm{background:#e8eefb;}
+  .ico-res{background:#FFEDD5;}
+  .ico-vig{background:#FEF3C7;}
+  .ico-adm{background:#E2E8F0;}
   .role-card h3{font-size:19px;color:var(--azul);margin-bottom:10px;}
   .role-card p{font-size:14px;color:var(--gris);margin-bottom:14px;}
   .role-card li{font-size:13.5px;padding:5px 0 5px 22px;position:relative;list-style:none;}
@@ -109,7 +110,7 @@
   /* ---------- FEATURES ---------- */
   .features{background:var(--azul);color:#fff;}
   .features h2{font-size:32px;text-align:center;margin-bottom:8px;}
-  .features .sub{text-align:center;color:#9fc0d8;margin-bottom:48px;}
+  .features .sub{text-align:center;color:#94A3B8;margin-bottom:48px;}
   .feat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;}
   .feat{
     background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);
@@ -117,7 +118,7 @@
   }
   .feat .fi{font-size:24px;margin-bottom:12px;display:block;}
   .feat h4{font-size:16px;margin-bottom:6px;}
-  .feat p{font-size:13.5px;color:#acc4d6;}
+  .feat p{font-size:13.5px;color:#A9B6C9;}
 
   /* ---------- EMPRESAS ADMINISTRADORAS ---------- */
   .empresas{background:var(--gris-claro);}
@@ -129,23 +130,23 @@
   .empresas li::before{content:"✓";position:absolute;left:0;color:var(--acento);font-weight:800;}
   .empresas .cta-box{
     background:var(--azul);color:#fff;border-radius:18px;padding:38px 34px;
-    box-shadow:0 16px 40px rgba(11,42,74,.14);
+    box-shadow:0 16px 40px rgba(15,23,42,.14);
   }
   .empresas .cta-box h3{font-size:22px;margin-bottom:12px;}
-  .empresas .cta-box p{color:#9fc0d8;margin-bottom:24px;}
+  .empresas .cta-box p{color:#94A3B8;margin-bottom:24px;}
   .empresas .cta-box .btn-primary{background:var(--acento);color:#fff;}
 
   /* ---------- PRECIOS ---------- */
   .precios{text-align:center;}
   .precios h2{font-size:32px;color:var(--azul);margin-bottom:8px;}
   .precios .sub{color:var(--gris);margin-bottom:46px;}
-  .price-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;align-items:stretch;}
+  .price-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:28px;align-items:stretch;max-width:760px;margin:0 auto;}
   .plan{
     border:1px solid var(--linea);border-radius:18px;padding:34px 28px;text-align:left;
     display:flex;flex-direction:column;background:#fff;
   }
   .plan.dest{
-    border:2px solid var(--acento);box-shadow:0 20px 50px rgba(31,162,166,.18);
+    border:2px solid var(--acento);box-shadow:0 20px 50px rgba(234,88,12,.18);
     position:relative;transform:scale(1.04);
   }
   .plan.dest .tag{
@@ -160,6 +161,7 @@
   .plan li{font-size:14px;padding:7px 0 7px 26px;position:relative;list-style:none;border-top:1px solid var(--gris-claro);}
   .plan li:first-of-type{border-top:none;}
   .plan li::before{content:"✓";position:absolute;left:0;color:var(--acento);font-weight:800;}
+  .plan li:last-of-type{margin-bottom:22px;}
   .plan .btn{margin-top:auto;text-align:center;}
   .plan-btn{background:var(--gris-claro);color:var(--azul);}
   .plan.dest .plan-btn{background:var(--acento);color:#fff;}
@@ -176,16 +178,17 @@
 
   /* ---------- CTA FINAL ---------- */
   .final{
-    background:linear-gradient(135deg,var(--acento) 0%,#178b8f 100%);
+    background:linear-gradient(135deg,#F97316 0%,#C2410C 100%);
     color:#fff;text-align:center;
   }
   .final h2{font-size:34px;margin-bottom:14px;}
-  .final p{font-size:18px;color:#e3fafa;max-width:560px;margin:0 auto 30px;}
-  .final .btn-primary{background:#fff;color:var(--acento);}
+  .final p{font-size:18px;color:#FFF7ED;max-width:560px;margin:0 auto 30px;}
+  .final .btn-primary{background:#fff;color:var(--acento-txt);}
 
   /* ---------- FOOTER ---------- */
-  footer{background:var(--azul);color:#9fc0d8;padding:40px 56px;text-align:center;font-size:14px;}
-  footer .fbrand{color:#fff;font-weight:700;font-size:18px;margin-bottom:8px;}
+  footer{background:var(--azul);color:#94A3B8;padding:40px 56px;text-align:center;font-size:14px;}
+  footer .fbrand{color:#fff;font-weight:700;font-size:18px;margin-bottom:8px;display:flex;align-items:center;justify-content:center;gap:10px;}
+  footer .fbrand i{width:26px;height:26px;}
   footer a{color:var(--acento2);text-decoration:none;}
 
   @media screen and (max-width:760px){
@@ -203,6 +206,9 @@
     footer{padding:22px 34px;break-inside:avoid;}
     .role-card,.feat,.plan,.cta-box,.solucion-box{break-inside:avoid;}
     .feat-grid,.price-grid{grid-template-columns:1fr 1fr;}
+    .features h2{font-size:27px;}
+    .feat-grid{gap:16px;}
+    .feat{padding:18px 20px;}
     .role-card,.plan{padding-left:18px;padding-right:18px;}
     .plan.dest{transform:none;}
     .roles .sub,.features .sub,.precios .sub{margin-bottom:26px;}
@@ -216,7 +222,7 @@
   <!-- HERO -->
   <section class="hero">
     <div class="brand">
-      <div class="logo">🛡️</div>
+      <div class="logo"><svg viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo de Gatekeeper"><defs><linearGradient id="lg1" x1="0" y1="0" x2="1024" y2="1024" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FB8B3D"/><stop offset="1" stop-color="#EA580C"/></linearGradient></defs><rect width="1024" height="1024" rx="224" fill="url(#lg1)"/><g transform="translate(512,516) scale(5.2) translate(-60,-65.5)"><path d="M22 22 Q22 15 29 15 H91 Q98 15 98 22 V66 Q98 98 60 116 Q22 98 22 66 Z" fill="#fff"/><path d="M39 63 L54 80 L83 45" fill="none" stroke="#EA580C" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/></g></svg></div>
       <div>
         <div class="brand-name">Gatekeeper</div>
         <div class="brand-tag">CONTROL DE ACCESO INTELIGENTE</div>
@@ -314,7 +320,7 @@
       <div class="feat"><span class="fi">📲</span><h4>Pase QR por WhatsApp</h4><p>El visitante recibe su código QR por WhatsApp y el vigilante lo escanea con la cámara. Sin apps que instalar.</p></div>
       <div class="feat"><span class="fi">🚶</span><h4>Placa o documento</h4><p>Registra visitas en auto o a pie. DNI o carné de extranjería obligatorio, placa opcional: sirve para condominios, edificios y urbanizaciones.</p></div>
       <div class="feat"><span class="fi">🏢</span><h4>Coworkings y oficinas</h4><p>En el plan Pro, dos vigilantes en el mismo edificio: el de la empresa ve solo sus visitas y el del edificio las ve todas.</p></div>
-      <div class="feat"><span class="fi">🛂</span><h4>¿Tu edificio tiene Airbnb?</h4><p>Agrega un filtro de seguridad al ingreso de huéspedes temporales. Función opcional del plan Pro: tu junta decide si la usa.</p></div>
+      <div class="feat"><span class="fi">🔑</span><h4>¿Tu edificio tiene Airbnb?</h4><p>Agrega un filtro de seguridad al ingreso de huéspedes temporales. Función opcional del plan Pro: tu junta decide si la usa.</p></div>
       <div class="feat"><span class="fi">📧</span><h4>Notificaciones por correo</h4><p>El residente se entera al instante cuando su visita ingresa y cuando sale.</p></div>
       <div class="feat"><span class="fi">⏱️</span><h4>Expiración automática</h4><p>Las visitas vencidas se cierran solas cada noche. Sin registros colgados.</p></div>
       <div class="feat"><span class="fi">📈</span><h4>Reportes y auditoría</h4><p>Gráficos de accesos, historial completo y exportación a Excel y PDF.</p></div>
@@ -407,7 +413,7 @@
 
   <!-- FOOTER -->
   <footer>
-    <div class="fbrand">🛡️ Gatekeeper</div>
+    <div class="fbrand"><i><svg viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo de Gatekeeper"><defs><linearGradient id="lg2" x1="0" y1="0" x2="1024" y2="1024" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FB8B3D"/><stop offset="1" stop-color="#EA580C"/></linearGradient></defs><rect width="1024" height="1024" rx="224" fill="url(#lg2)"/><g transform="translate(512,516) scale(5.2) translate(-60,-65.5)"><path d="M22 22 Q22 15 29 15 H91 Q98 15 98 22 V66 Q98 98 60 116 Q22 98 22 66 Z" fill="#fff"/><path d="M39 63 L54 80 L83 45" fill="none" stroke="#EA580C" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/></g></svg></i> Gatekeeper</div>
     <div>Control de acceso para condominios, edificios y urbanizaciones · Perú</div>
     <div style="margin-top:10px">
       <a href="https://gatekeeper-app.org">gatekeeper-app.org</a> &nbsp;·&nbsp;
