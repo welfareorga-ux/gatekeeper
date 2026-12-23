@@ -9,7 +9,7 @@ import {
   Shield, ShieldCheck, Lock, Car, Users, BarChart3, CheckCircle2,
   Bell, FileSpreadsheet, Phone, Mail, MapPin, Building2, QrCode,
   ScanLine, Clock, MessageCircle, Database, ClipboardList, KeyRound,
-  Zap, Headset, X, Smartphone, FileCheck, UserCheck,
+  Zap, Headset, X, Smartphone, UserCheck,
 } from "lucide-react"
 
 const WHATSAPP = "https://wa.me/51964462645"
@@ -64,8 +64,8 @@ export default async function RootPage() {
                 <span className="text-orange-400">en la puerta de tu condominio.</span>
               </h1>
               <p className="text-lg text-slate-300 max-w-xl">
-                Dale a tu administración el control y el respaldo que un cuaderno no puede dar:
-                quién entró, quién lo autorizó y cuándo, todo registrado. Residentes más tranquilos
+                El respaldo que tu administración necesita ante cualquier reclamo o incidente: quién
+                entró, quién lo autorizó y cuándo, todo registrado. Residentes más tranquilos
                 y reportes claros para la junta. Sin instalar nada.
               </p>
               <div className="flex flex-col sm:flex-row gap-3">
@@ -138,14 +138,14 @@ export default async function RootPage() {
       {/* PROBLEMA */}
       <section className="container max-w-6xl mx-auto px-4 py-20">
         <div className="text-center max-w-2xl mx-auto space-y-3 mb-12">
-          <h2 className="text-3xl font-bold">El cuaderno de la garita ya no alcanza</h2>
+          <h2 className="text-3xl font-bold">Cuando hay un reclamo, tu administración necesita pruebas</h2>
           <p className="text-muted-foreground">
-            El papel no protege a tu administración: cuando hay un reclamo o un incidente, no hay con qué responder.
+            Sin un registro confiable, no hay con qué responder ante los residentes ni ante la junta.
           </p>
         </div>
         <div className="grid sm:grid-cols-3 gap-6">
           {[
-            { icon: Shield, t: "Sin respaldo ante un incidente", d: "Si algo pasa, el cuaderno no prueba quién entró ni quién lo autorizó. La administración queda expuesta frente a residentes y junta." },
+            { icon: Shield, t: "Sin respaldo ante un incidente", d: "Si algo pasa, no hay cómo probar quién entró ni quién lo autorizó. La administración queda expuesta frente a residentes y junta." },
             { icon: ClipboardList, t: "Reclamos de los residentes", d: "Colas en la puerta, visitas mal anotadas y quejas que terminan en la mesa de la administración." },
             { icon: BarChart3, t: "Cero visibilidad para la junta", d: "Sin reportes ni datos confiables no hay cómo rendir cuentas ni demostrar que la seguridad está bajo control." },
           ].map((p) => {
@@ -247,7 +247,7 @@ export default async function RootPage() {
       <section className="container max-w-6xl mx-auto px-4 py-20">
         <div className="text-center max-w-2xl mx-auto space-y-3 mb-12">
           <h2 className="text-3xl font-bold">Por qué Gatekeeper</h2>
-          <p className="text-muted-foreground">Lo que hace tu cuaderno, pero rápido, seguro y sin papeles.</p>
+          <p className="text-muted-foreground">Control, respaldo y reportes en un solo lugar.</p>
         </div>
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {[
@@ -271,7 +271,7 @@ export default async function RootPage() {
         </div>
       </section>
 
-      {/* ALQUILER TEMPORAL (CUL) */}
+      {/* FILTROS DE INGRESO (alquiler temporal) */}
       <section className="border-t bg-muted/30" id="alquiler-temporal">
         <div className="container max-w-6xl mx-auto px-4 py-20">
           <div className="grid lg:grid-cols-2 gap-12 items-center">
@@ -279,22 +279,17 @@ export default async function RootPage() {
               <div className="inline-flex items-center gap-2 rounded-full bg-orange-500/10 text-orange-700 px-4 py-1.5 text-sm font-medium">
                 <UserCheck className="h-3.5 w-3.5" /> Opcional en el plan Pro
               </div>
-              <h2 className="text-3xl font-bold">¿Tu edificio tiene Airbnb? Verifica a los huéspedes antes de que lleguen a la puerta</h2>
+              <h2 className="text-3xl font-bold">¿Tu edificio tiene Airbnb? Agrega filtros de seguridad al ingreso</h2>
               <p className="text-muted-foreground">
-                Si la junta lo decide, los huéspedes de alquiler temporal presentan su Certificado Único
-                Laboral (CUL), que emite gratis el Ministerio de Trabajo e informa si hay antecedentes
-                policiales, penales y judiciales.
-              </p>
-              <p className="text-sm text-muted-foreground">
-                Se activa a pedido de cada edificio y con el consentimiento del huésped. Gatekeeper no
-                consulta otras fuentes ni rechaza a nadie por sí solo.
+                Los huéspedes de alquiler temporal pueden pasar por un control adicional antes de llegar a
+                la puerta, según las reglas que apruebe tu junta. Lo activamos a pedido de cada edificio.
               </p>
             </div>
             <div className="space-y-4">
               {[
-                { icon: FileCheck, t: "El residente sube el certificado", d: "Al registrar a su huésped, adjunta el CUL en PDF desde el celular." },
-                { icon: ShieldCheck, t: "Gatekeeper lo comprueba", d: "Revisa la firma digital del Ministerio, que el documento sea el del huésped, la vigencia y si registra antecedentes." },
-                { icon: Building2, t: "La administración decide", d: "Si algo no está en orden, la administración autoriza o no el ingreso. El vigilante solo ve si puede pasar, nunca el motivo." },
+                { icon: UserCheck, t: "Un responsable por huésped", d: "Cada huésped queda registrado a nombre del residente que lo recibe." },
+                { icon: ShieldCheck, t: "Control antes del ingreso", d: "El huésped pasa por el filtro del edificio antes de que la portería pueda registrar su entrada." },
+                { icon: Building2, t: "Tu administración decide", d: "Los casos por revisar los resuelve la administración. El vigilante solo ve si puede pasar." },
               ].map((s) => {
                 const Icon = s.icon
                 return (
@@ -385,7 +380,7 @@ export default async function RootPage() {
                   "Reportes y exportación",
                   "Historial completo",
                   "Empresas (coworking y oficinas)",
-                  "Verificación de huéspedes temporales con CUL (opcional)",
+                  "Filtros de ingreso para huéspedes temporales (opcional)",
                   "Soporte prioritario",
                 ],
                 destacado: true,
@@ -559,7 +554,7 @@ export default async function RootPage() {
             { q: "¿Capacitan a mi personal?", a: "Sí. Ofrecemos onboarding y capacitación para vigilantes, residentes y administradores, para que arranquen sin complicaciones." },
             { q: "¿Hay contrato de permanencia?", a: "No. El plan Gratis no caduca y no pide tarjeta. Si pasas a Pro eliges pagar cada mes, cada 3 o 6 meses, o al año con descuento, y puedes cancelar cuando quieras." },
             { q: "¿Sirve para edificios y urbanizaciones, no solo condominios?", a: "Sí. Funciona en cualquier inmueble con vigilancia: condominios cerrados, edificios y complejos multifamiliares con vigilante, urbanizaciones y empresas que administran varios inmuebles." },
-            { q: "¿Sirve si en mi edificio hay departamentos en Airbnb?", a: "Sí. Cada huésped queda registrado a nombre del residente que lo recibe. En el plan Pro, además, el edificio puede exigir a los huéspedes temporales el Certificado Único Laboral (CUL). Es opcional y se activa a pedido. Por ahora se admiten DNI y carné de extranjería, no pasaporte." },
+            { q: "¿Sirve si en mi edificio hay departamentos en Airbnb?", a: "Sí. Cada huésped queda registrado a nombre del residente que lo recibe. En el plan Pro, además, el edificio puede agregar un filtro de seguridad para los huéspedes temporales antes del ingreso. Es opcional y se activa a pedido. Por ahora se admiten DNI y carné de extranjería, no pasaporte." },
             { q: "¿Cómo registra el vigilante a una visita?", a: "Por placa, DNI o carné de extranjería, o escaneando el código QR que el residente envió por WhatsApp. Registra ingreso y salida con un toque." },
           ].map((item) => (
             <details key={item.q} className="rounded-xl border px-5 bg-background group">
