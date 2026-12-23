@@ -5,17 +5,11 @@ import { withTenant } from "@/lib/tenant"
 import { checkRateLimit } from "@/lib/rate-limit"
 import { EstadoVisita } from "@prisma/client"
 import { evaluarPdfCul, guardarVerificacion, MAX_BYTES_CUL } from "@/lib/cul/procesar"
-import { TEXTO_MOTIVO, type MotivoCul } from "@/lib/cul/evaluar"
+import { avisosParaResidente } from "@/lib/cul/evaluar"
 import { enviarEmailCulEnRevision } from "@/lib/email"
 
 // unpdf y node:crypto necesitan el runtime de Node, no el Edge.
 export const runtime = "nodejs"
-
-/**
- * Motivos que el residente puede corregir subiendo otro archivo. Los demás
- * (registra antecedentes, información incompleta) solo los ve la administración.
- */
-const MOTIVOS_CORREGIBLES: MotivoCul[] = ["FIRMA_INVALIDA", "NO_ES_CUL", "DOCUMENTO_NO_COINCIDE", "VENCIDO"]
 
 /**
  * Sube el Certificado Único Laboral de un huésped temporal y lo verifica.
@@ -105,10 +99,9 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
     })
   }
 
-  const corregibles = resultado.motivos.filter((m) => MOTIVOS_CORREGIBLES.includes(m))
   return NextResponse.json({
     estado: resultado.estado,
     // El residente ve lo que puede arreglar; el resto queda para la administración.
-    avisos: corregibles.map((m) => TEXTO_MOTIVO[m]),
+    avisos: avisosParaResidente(resultado.motivos),
   })
 }

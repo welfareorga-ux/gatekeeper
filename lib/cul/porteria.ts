@@ -22,12 +22,13 @@ export function culPermiteIngreso(estado: EstadoCulPorteria): boolean {
 /** Mensaje para el vigilante cuando el CUL impide el ingreso. */
 export function mensajeCulPorteria(estado: EstadoCulPorteria): string | null {
   switch (estado) {
+    // El mismo texto para "pendiente" y "no autorizado": el vigilante no debe
+    // poder deducir el motivo. Quien tiene el detalle es el residente anfitrión.
     case "FALTA":
-      return "Huésped temporal sin certificado (CUL). No autorizar: el residente debe subirlo."
+      return "No puede ingresar todavía: falta su certificado (CUL). El residente que lo registró debe subirlo."
     case "EN_REVISION":
-      return "Certificado pendiente: consultar con la administración antes de dejar pasar."
     case "RECHAZADO":
-      return "La administración no autorizó el ingreso de este huésped."
+      return "No puede ingresar todavía. El residente que lo registró puede ver qué falta."
     default:
       return null
   }

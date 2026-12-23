@@ -6,6 +6,7 @@ import { nuevaVisitaSchema } from "@/lib/validations/visita"
 import { EstadoVisita } from "@prisma/client"
 import { reservarCupoVisita } from "@/lib/cupos-plan"
 import { LIMITES_GRATIS } from "@/lib/limites-plan"
+import { avisosParaResidente } from "@/lib/cul/evaluar"
 
 export async function GET(req: NextRequest) {
   const session = await getServerSession(authOptions)
@@ -44,8 +45,9 @@ export async function GET(req: NextRequest) {
           orderBy: { fechaHoraIngreso: "desc" },
           take: 1,
         },
-        // Solo el estado: los motivos y el PDF se ven en el panel de administración.
-        verificacionCul: { select: { estado: true } },
+        // Los motivos se leen aquí pero no salen tal cual: abajo se reducen a
+        // los avisos corregibles. El PDF solo se ve en el panel de administración.
+        verificacionCul: { select: { estado: true, motivos: true } },
       },
       orderBy: { createdAt: "desc" },
       skip: (page - 1) * limit,
@@ -54,7 +56,17 @@ export async function GET(req: NextRequest) {
     tx.visita.count({ where }),
   ]))
 
-  return NextResponse.json({ visitas, total, page, pages: Math.ceil(total / limit) })
+  // El anfitrión es quien explica al huésped por qué no puede pasar: ve lo que
+  // se puede corregir (vencido, otro documento...), nunca si registra antecedentes.
+  const visitasConAvisos = visitas.map(({ verificacionCul, ...resto }) => ({
+    ...resto,
+    verificacionCul: verificacionCul && {
+      estado: verificacionCul.estado,
+      avisos: verificacionCul.estado === "EN_REVISION" ? avisosParaResidente(verificacionCul.motivos) : [],
+    },
+  }))
+
+  return NextResponse.json({ visitas: visitasConAvisos, total, page, pages: Math.ceil(total / limit) })
 }
 
 export async function POST(req: NextRequest) {

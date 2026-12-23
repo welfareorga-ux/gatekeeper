@@ -29,6 +29,17 @@ export const TEXTO_MOTIVO: Record<MotivoCul, string> = {
   INFORMACION_INCOMPLETA: "Falta algún resultado de antecedentes o pide actualizar información",
 }
 
+/**
+ * Motivos que el residente puede corregir subiendo otro archivo. Los demás
+ * (registra antecedentes, información incompleta) solo los ve la administración.
+ */
+export const MOTIVOS_CORREGIBLES: readonly MotivoCul[] = ["FIRMA_INVALIDA", "NO_ES_CUL", "DOCUMENTO_NO_COINCIDE", "VENCIDO"]
+
+/** Textos que puede ver el residente: solo lo que él puede arreglar. */
+export function avisosParaResidente(motivos: readonly string[]): string[] {
+  return MOTIVOS_CORREGIBLES.filter((m) => motivos.includes(m)).map((m) => TEXTO_MOTIVO[m])
+}
+
 export interface ResultadoEvaluacion {
   estado: "VERIFICADO" | "EN_REVISION"
   motivos: MotivoCul[]

@@ -27,7 +27,7 @@ type Visita = {
   vehiculos: Array<{ id: string; placa: string; marca?: string; modelo?: string; color?: string }>
   registros?: Array<{ fechaHoraIngreso: string; fechaHoraSalida: string | null }>
   esHuespedTemporal?: boolean
-  verificacionCul?: { estado: "VERIFICADO" | "EN_REVISION" | "APROBADO" | "RECHAZADO" } | null
+  verificacionCul?: { estado: "VERIFICADO" | "EN_REVISION" | "APROBADO" | "RECHAZADO"; avisos?: string[] } | null
 }
 
 /** Estado del certificado del huésped tal como lo ve el residente. */
@@ -228,6 +228,11 @@ export function HistorialCliente() {
                         {CUL_RESIDENTE[v.verificacionCul?.estado ?? "FALTA"].texto}
                       </p>
                     )}
+                    {v.verificacionCul?.avisos?.map((aviso) => (
+                      <p key={aviso} className="text-xs text-muted-foreground mt-0.5 max-w-[16rem]">
+                        {aviso}. Pide al huésped uno nuevo y súbelo.
+                      </p>
+                    ))}
                     {v.registros?.[0] && (
                       <div className="mt-1 space-y-0.5">
                         <p className="text-xs text-emerald-600 font-medium whitespace-nowrap">
