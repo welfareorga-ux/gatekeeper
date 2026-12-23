@@ -20,15 +20,17 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   let visitasExtra = 0
   // Periodo de gracia tras un cobro fallido de Pro: fecha límite para pagar.
   let limiteGracia: string | null = null
+  let exigirCul = false
   if (session.user.condominioId) {
     const condo = await prisma.condominio.findUnique({
       where: { id: session.user.condominioId },
       select: {
         plan: true, visitasMes: true, visitasMesInicio: true, visitasExtra: true, visitasExtraInicio: true,
-        cobroFallidoEn: true,
+        cobroFallidoEn: true, exigirCul: true,
       },
     })
     enPlanGratis = condo?.plan === "GRATIS"
+    exigirCul = Boolean(condo?.exigirCul)
     if (condo) {
       visitasUsadas = visitasUsadasEsteMes(condo)
       visitasExtra = saldoExtraVigente(condo)
@@ -44,6 +46,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         variant="admin"
         userNombre={session.user.nombre}
         rolLabel="Panel Admin"
+        mostrarCul={exigirCul}
       />
       <main className="flex-1 overflow-auto bg-background pt-14 md:pt-0">
         {enPlanGratis && <PlanGratisBanner visitasUsadas={visitasUsadas} visitasExtra={visitasExtra} />}

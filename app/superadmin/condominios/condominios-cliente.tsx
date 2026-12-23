@@ -21,6 +21,7 @@ type Condominio = {
   email: string | null
   plan: "GRATIS" | "PRO"
   activo: boolean
+  exigirCul: boolean
   createdAt: string
   _count: { usuarios: number; visitas: number }
 }
@@ -73,6 +74,24 @@ export function CondominiosCliente() {
     } catch {
       toast.error("Error de conexión")
       setCondominios((prev) => prev.map((x) => x.id === c.id ? { ...x, activo: c.activo } : x))
+    }
+  }
+
+  // Adecuación a pedido: exigir el Certificado Único Laboral a huéspedes temporales.
+  async function toggleCul(c: Condominio) {
+    const nuevo = !c.exigirCul
+    setCondominios((prev) => prev.map((x) => x.id === c.id ? { ...x, exigirCul: nuevo } : x))
+    try {
+      const res = await fetch(`/api/superadmin/condominios/${c.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ exigirCul: nuevo }),
+      })
+      if (!res.ok) throw new Error()
+      toast.success(nuevo ? "Ahora se exige CUL a huéspedes temporales" : "Ya no se exige CUL")
+    } catch {
+      toast.error("Error al actualizar")
+      setCondominios((prev) => prev.map((x) => x.id === c.id ? { ...x, exigirCul: c.exigirCul } : x))
     }
   }
 
@@ -177,13 +196,14 @@ export function CondominiosCliente() {
                 <TableHead>Visitas</TableHead>
                 <TableHead>Plan</TableHead>
                 <TableHead>Registro</TableHead>
+                <TableHead className="text-center" title="Exigir Certificado Único Laboral a huéspedes temporales">CUL</TableHead>
                 <TableHead className="text-center">Activo</TableHead>
                 <TableHead></TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {condominios.length === 0 ? (
-                <TableRow><TableCell colSpan={6} className="text-center py-10 text-muted-foreground">Sin organizaciones registradas</TableCell></TableRow>
+                <TableRow><TableCell colSpan={8} className="text-center py-10 text-muted-foreground">Sin organizaciones registradas</TableCell></TableRow>
               ) : (
                 condominios.map((c) => (
                   <TableRow key={c.id} className={!c.activo ? "opacity-50" : ""}>
@@ -205,6 +225,9 @@ export function CondominiosCliente() {
                       </Select>
                     </TableCell>
                     <TableCell className="text-xs text-muted-foreground whitespace-nowrap">{formatFecha(c.createdAt)}</TableCell>
+                    <TableCell className="text-center">
+                      <Switch checked={c.exigirCul} onCheckedChange={() => toggleCul(c)} aria-label="Exigir CUL" />
+                    </TableCell>
                     <TableCell className="text-center">
                       <Switch checked={c.activo} onCheckedChange={() => toggleActivo(c)} />
                     </TableCell>

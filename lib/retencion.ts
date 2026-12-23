@@ -70,3 +70,19 @@ async function borrarTokensVencidos(tx: AdminTx, ahora: Date) {
   const { count } = await tx.passwordResetToken.deleteMany({ where: { expiresAt: { lt: ahora } } })
   return count
 }
+
+/** Días que se conserva el PDF de un CUL en revisión después de la visita. */
+export const DIAS_PDF_CUL = 7
+
+/**
+ * Borra el PDF de los CUL que nadie revisó cuando la visita ya pasó hace más
+ * de DIAS_PDF_CUL días. El resultado (estado y motivos) se conserva.
+ */
+export async function borrarPdfsCulViejos(tx: AdminTx, ahora: Date = new Date()) {
+  const limite = new Date(ahora.getTime() - DIAS_PDF_CUL * 24 * 60 * 60 * 1000)
+  const { count } = await tx.verificacionCul.updateMany({
+    where: { pdf: { not: null }, visita: { horaFin: { lt: limite } } },
+    data: { pdf: null },
+  })
+  return count
+}

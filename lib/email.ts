@@ -729,3 +729,51 @@ export async function enviarEmailPasoAGratis({
   }
 }
 
+
+/**
+ * Un CUL de huésped quedó en revisión. El correo NO dice el motivo (podría
+ * revelar antecedentes en una bandeja compartida): solo invita a revisarlo.
+ */
+export async function enviarEmailCulEnRevision({
+  emailAdmin,
+  nombreAdmin,
+  condominioNombre,
+  departamento,
+}: {
+  emailAdmin: string
+  nombreAdmin: string
+  condominioNombre: string
+  departamento: string
+}) {
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!)
+  const url = `${process.env.NEXTAUTH_URL ?? "https://www.gatekeeper-app.org"}/admin/cul`
+  try {
+    await getResend().emails.send({
+      from: FROM,
+      to: emailAdmin,
+      subject: `Un certificado de huésped espera tu revisión — ${condominioNombre}`,
+      html: `
+        <div style="font-family:sans-serif;max-width:520px;margin:0 auto;background:#f9fafb;padding:32px 24px;border-radius:12px">
+          <div style="background:#111827;padding:20px 24px;border-radius:8px;margin-bottom:24px">
+            <h1 style="color:#fff;font-size:20px;margin:0">🛡️ Gatekeeper</h1>
+            <p style="color:#9ca3af;font-size:13px;margin:4px 0 0">Sistema de control de acceso</p>
+          </div>
+          <p style="color:#6b7280;font-size:14px;margin:0 0 16px">
+            Hola <strong>${esc(nombreAdmin)}</strong>, el Certificado Único Laboral de un huésped de
+            <strong>${esc(departamento)}</strong> no pasó la verificación automática.
+            Hasta que lo apruebes, el vigilante verá que debe consultar con la administración.
+          </p>
+          <a href="${url}"
+             style="display:inline-block;background:#111827;color:#fff;padding:12px 24px;border-radius:8px;text-decoration:none;font-size:14px;font-weight:600">
+            Revisar certificado
+          </a>
+          <p style="color:#9ca3af;font-size:11px;margin:24px 0 0;text-align:center">
+            Por privacidad, el motivo solo se muestra dentro del panel.
+          </p>
+        </div>
+      `,
+    })
+  } catch (err) {
+    console.error("[email] Error al enviar aviso de CUL en revisión:", err)
+  }
+}

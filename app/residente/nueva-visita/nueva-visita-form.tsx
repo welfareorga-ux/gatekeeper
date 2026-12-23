@@ -14,14 +14,15 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
 import { VisitaQrDialog } from "@/components/visitas/visita-qr-dialog"
 import {
-  PlusCircle, Trash2, Loader2, Car, User, Calendar, FileText
+  PlusCircle, Trash2, Loader2, Car, User, Calendar, FileText, ShieldCheck
 } from "lucide-react"
+import { subirCul, MAX_MB_CUL } from "@/lib/cul/subir-cliente"
 
 type VehiculoForm = { placa: string; marca: string; modelo: string; color: string }
 
 const vehVacio = (): VehiculoForm => ({ placa: "", marca: "", modelo: "", color: "" })
 
-export function NuevaVisitaForm() {
+export function NuevaVisitaForm({ exigirCul = false }: { exigirCul?: boolean }) {
   const router = useRouter()
   const [loading, setLoading] = useState(false)
   const [visitaCreada, setVisitaCreada] = useState<{
@@ -64,6 +65,10 @@ export function NuevaVisitaForm() {
   const [guardarComoPlantilla, setGuardarComoPlantilla] = useState(false)
   const [nombreAlias, setNombreAlias] = useState("")
   const [errors, setErrors] = useState<Record<string, string>>({})
+  // Huésped de alquiler temporal (solo si el edificio exige CUL)
+  const [esHuespedTemporal, setEsHuespedTemporal] = useState(false)
+  const [archivoCul, setArchivoCul] = useState<File | null>(null)
+  const [consentimientoCul, setConsentimientoCul] = useState(false)
 
   // ─── Vehículos ──────────────────────────────────────────────────────────────
   function agregarVehiculo() {
@@ -104,7 +109,20 @@ export function NuevaVisitaForm() {
       nombreVisitante, dniVisitante, motivoVisita,
       fechaProgramada, horaInicio, horaFin, vehiculos,
       esRecurrente, guardarComoPlantilla,
+      esHuespedTemporal: exigirCul && esHuespedTemporal,
       ...(guardarComoPlantilla ? { nombreAlias } : {}),
+    }
+
+    if (exigirCul && esHuespedTemporal) {
+      const errCul: Record<string, string> = {}
+      if (!archivoCul) errCul.archivoCul = "Adjunta el Certificado Único Laboral (PDF) del huésped"
+      else if (archivoCul.size > MAX_MB_CUL * 1024 * 1024) errCul.archivoCul = `El archivo pesa más de ${MAX_MB_CUL} MB`
+      if (!consentimientoCul) errCul.consentimientoCul = "Confirma que el huésped autorizó el uso de su certificado"
+      if (Object.keys(errCul).length) {
+        setErrors(errCul)
+        toast.error("Falta el certificado del huésped")
+        return
+      }
     }
 
     const parsed = nuevaVisitaSchema.safeParse(data)
@@ -135,6 +153,12 @@ export function NuevaVisitaForm() {
 
       const visita = await res.json()
       toast.success("Visita registrada exitosamente")
+      if (visita.esHuespedTemporal && archivoCul) {
+        const r = await subirCul(visita.id, archivoCul)
+        if (!r.ok) toast.warning(`${r.mensaje}. Súbelo desde tu historial.`)
+        else if (r.estado === "VERIFICADO") toast.success(r.mensaje)
+        else toast.info(r.mensaje, { description: r.avisos.join(" · ") || undefined })
+      }
       setVisitaCreada({
         id: visita.id,
         codigoQR: visita.codigoQR,
@@ -352,6 +376,60 @@ export function NuevaVisitaForm() {
         </Card>
 
         {/* Opciones */}
+        {exigirCul && (
+          <Card>
+            <CardHeader className="pb-3">
+              <CardTitle className="text-base flex items-center gap-2">
+                <ShieldCheck className="h-4 w-4" /> Huésped de alquiler temporal
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="flex items-start space-x-2">
+                <Checkbox
+                  id="huesped"
+                  checked={esHuespedTemporal}
+                  onCheckedChange={(v) => setEsHuespedTemporal(v === true)}
+                />
+                <Label htmlFor="huesped" className="cursor-pointer leading-snug">
+                  Es huésped de Airbnb u otra aplicación de alquiler temporal
+                </Label>
+              </div>
+              {esHuespedTemporal && (
+                <div className="ml-6 space-y-3">
+                  <p className="text-sm text-muted-foreground">
+                    Tu edificio pide el Certificado Único Laboral (CUL) del huésped. Lo saca gratis en
+                    gob.pe y dura 3 meses. La plataforma lo verifica sola; si hay alguna observación,
+                    lo revisa la administración. El vigilante no ve el contenido del certificado.
+                  </p>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="cul" className="text-sm">Certificado Único Laboral (PDF) *</Label>
+                    <Input
+                      id="cul"
+                      type="file"
+                      accept="application/pdf,.pdf"
+                      onChange={(e) => setArchivoCul(e.target.files?.[0] ?? null)}
+                      className="max-w-sm"
+                    />
+                    {errors.archivoCul && <p className="text-xs text-destructive">{errors.archivoCul}</p>}
+                  </div>
+                  <div className="flex items-start space-x-2">
+                    <Checkbox
+                      id="consentimiento-cul"
+                      checked={consentimientoCul}
+                      onCheckedChange={(v) => setConsentimientoCul(v === true)}
+                    />
+                    <Label htmlFor="consentimiento-cul" className="cursor-pointer text-sm leading-snug">
+                      El huésped me entregó su certificado y autorizó que el edificio lo use solo para
+                      verificar su ingreso (Ley 29733). La plataforma guarda el resultado; el documento, solo mientras la administración lo revisa.
+                    </Label>
+                  </div>
+                  {errors.consentimientoCul && <p className="text-xs text-destructive">{errors.consentimientoCul}</p>}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        )}
+
         <Card>
           <CardHeader className="pb-3">
             <CardTitle className="text-base flex items-center gap-2">

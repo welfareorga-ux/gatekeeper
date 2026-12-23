@@ -11,8 +11,11 @@ import { Sheet, SheetTrigger, SheetContent, SheetClose } from "@/components/ui/s
 import {
   LogOut, Shield, Menu,
   LayoutDashboard, Users, BarChart3, ScrollText, AlertTriangle,
-  PlusCircle, History, BookMarked, Building2, CreditCard,
+  PlusCircle, History, BookMarked, Building2, CreditCard, FileCheck2,
 } from "lucide-react"
+
+/** Solo en organizaciones que exigen CUL a huéspedes temporales. */
+const ITEM_CUL = { href: "/admin/cul", label: "Certificados (CUL)", icon: FileCheck2 }
 
 const NAV_ITEMS = {
   admin: [
@@ -41,6 +44,8 @@ interface SidebarNavProps {
   userNombre: string
   userDireccion?: string
   rolLabel: string
+  /** Muestra «Certificados (CUL)» en el menú del admin. */
+  mostrarCul?: boolean
 }
 
 function NavItems({
@@ -115,9 +120,13 @@ function UserFooter({ userNombre, userDireccion }: { userNombre: string; userDir
   )
 }
 
-export function SidebarNav({ variant, userNombre, userDireccion, rolLabel }: SidebarNavProps) {
+export function SidebarNav({ variant, userNombre, userDireccion, rolLabel, mostrarCul }: SidebarNavProps) {
   const pathname = usePathname()
-  const items = NAV_ITEMS[variant]
+  const base = NAV_ITEMS[variant]
+  // Va justo después de «Alertas»: es otra cosa que el admin debe atender.
+  const items = variant === "admin" && mostrarCul
+    ? base.flatMap((i) => (i.href === "/admin/alertas" ? [i, ITEM_CUL] : [i]))
+    : base
 
   return (
     <>

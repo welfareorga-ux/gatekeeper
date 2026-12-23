@@ -9,6 +9,7 @@ import { VisitaCardGrande } from "@/components/vigilante/visita-card-grande"
 import { EmergenciaDialog } from "@/components/vigilante/emergencia-dialog"
 import { Loader2, Search, AlertCircle, Car, User, QrCode } from "lucide-react"
 import type { EstadoVisita } from "@prisma/client"
+import type { EstadoCulPorteria } from "@/lib/cul/porteria"
 
 // El escáner (con la librería de cámara html5-qrcode) se carga sólo al entrar al modo QR,
 // no en la carga inicial de /vigilante. ssr:false porque usa APIs del navegador.
@@ -32,6 +33,7 @@ type VisitaResult = {
   vehiculos: VehiculoResult[]
   residente: { id: string; nombre: string; direccion?: string }
   registros: Array<{ id: string; fechaHoraIngreso: string }>
+  cul?: EstadoCulPorteria
 }
 
 type ModoBusqueda = "placa" | "dni" | "qr"

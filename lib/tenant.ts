@@ -51,6 +51,7 @@ export const MODELOS_TENANT = new Set([
   "PlantillaVisita",
   "Empresa",
   "VigilanteEmpresa",
+  "VerificacionCul",
 ])
 
 /** Operaciones cuyo aislamiento va en `args.where`. */

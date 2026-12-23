@@ -1,5 +1,5 @@
 import { runAsAdmin } from "@/lib/tenant"
-import { purgarHistorialGratis } from "@/lib/retencion"
+import { purgarHistorialGratis, borrarPdfsCulViejos } from "@/lib/retencion"
 import { degradarAGratis } from "@/lib/degradar-plan"
 import { prisma } from "@/lib/prisma"
 import { finGraciaCobro } from "@/lib/limites-plan"
@@ -14,6 +14,7 @@ import { NextResponse } from "next/server"
 //   1. Marca como EXPIRADO las visitas pendientes vencidas.
 //   2. Pasa a Gratis las organizaciones Pro que dejaron de pagar.
 //   3. Borra el historial de más de 30 días del plan Gratis (lib/retencion.ts).
+//   4. Borra el PDF de los CUL que nadie revisó una semana después de la visita.
 export async function GET(req: Request) {
   const authHeader = req.headers.get("authorization")
   const secret = process.env.CRON_SECRET
@@ -44,11 +45,15 @@ export async function GET(req: Request) {
   const purgado = await runAsAdmin((tx) => purgarHistorialGratis(tx))
   console.log("[cron] historial plan Gratis purgado:", JSON.stringify(purgado))
 
+  const pdfsCulBorrados = await runAsAdmin((tx) => borrarPdfsCulViejos(tx))
+  if (pdfsCulBorrados) console.log(`[cron] PDFs de CUL sin revisar borrados: ${pdfsCulBorrados}`)
+
   return NextResponse.json({
     ok: true,
     expiradas: count,
     pasadasAGratis,
     purgado,
+    pdfsCulBorrados,
     timestamp: new Date().toISOString(),
   })
 }

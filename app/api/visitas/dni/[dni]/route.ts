@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { getServerSession } from "next-auth"
 import { authOptions } from "@/lib/auth"
 import { withTenant } from "@/lib/tenant"
+import { anotarCulPorteria, SELECT_CUL_PORTERIA } from "@/lib/cul/porteria"
 import { filtroEmpresaVigilante } from "@/lib/empresa"
 import { checkRateLimit, getClientIP } from "@/lib/rate-limit"
 import { EstadoVisita } from "@prisma/client"
@@ -33,7 +34,7 @@ export async function GET(req: NextRequest, { params }: { params: { dni: string 
 
   let visitas
   try {
-    visitas = await withTenant(condominioId, async (tx) => tx.visita.findMany({
+    visitas = await withTenant(condominioId, async (tx) => anotarCulPorteria(tx, condominioId, await tx.visita.findMany({
       where: {
         dniVisitante: dni,
         estado: { notIn: [EstadoVisita.CANCELADO] },
@@ -45,10 +46,11 @@ export async function GET(req: NextRequest, { params }: { params: { dni: string 
         // (la plataforma le notifica el ingreso/salida por email automáticamente).
         residente: { select: { id: true, nombre: true, direccion: true } },
         registros: { where: { fechaHoraSalida: null }, take: 1, orderBy: { fechaHoraIngreso: "desc" } },
+        verificacionCul: SELECT_CUL_PORTERIA,
       },
       orderBy: { createdAt: "desc" },
       take: 10,
-    }))
+    })))
   } catch (err) {
     console.error("[dni] DB error:", err)
     return NextResponse.json({ error: "Error de base de datos", detail: String(err) }, { status: 500 })

@@ -35,6 +35,8 @@ export const nuevaVisitaSchema = z.object({
     .optional()
     .default([]),
   esRecurrente: z.boolean().optional().default(false),
+  /** Huésped de alquiler temporal (solo cuenta si la organización exige CUL). */
+  esHuespedTemporal: z.boolean().optional().default(false),
   guardarComoPlantilla: z.boolean().optional().default(false),
   nombreAlias: z.string().max(80).optional(),
 })

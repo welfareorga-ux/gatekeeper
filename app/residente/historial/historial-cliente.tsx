@@ -16,7 +16,8 @@ import {
 import { VisitaQrDialog } from "@/components/visitas/visita-qr-dialog"
 import { EstadoBadge } from "@/components/visitas/estado-badge"
 import { formatFechaHora } from "@/lib/utils"
-import { Search, QrCode, XCircle, Filter, ChevronLeft, ChevronRight } from "lucide-react"
+import { Search, QrCode, XCircle, Filter, ChevronLeft, ChevronRight, FileUp } from "lucide-react"
+import { SubirCulDialog } from "@/components/visitas/subir-cul-dialog"
 import type { EstadoVisita } from "@prisma/client"
 
 type Visita = {
@@ -25,6 +26,17 @@ type Visita = {
   createdAt: string
   vehiculos: Array<{ id: string; placa: string; marca?: string; modelo?: string; color?: string }>
   registros?: Array<{ fechaHoraIngreso: string; fechaHoraSalida: string | null }>
+  esHuespedTemporal?: boolean
+  verificacionCul?: { estado: "VERIFICADO" | "EN_REVISION" | "APROBADO" | "RECHAZADO" } | null
+}
+
+/** Estado del certificado del huésped tal como lo ve el residente. */
+const CUL_RESIDENTE: Record<string, { texto: string; clase: string }> = {
+  FALTA: { texto: "Falta certificado", clase: "text-amber-600" },
+  VERIFICADO: { texto: "Certificado verificado", clase: "text-emerald-600" },
+  APROBADO: { texto: "Certificado aprobado", clase: "text-emerald-600" },
+  EN_REVISION: { texto: "Certificado en revisión", clase: "text-amber-600" },
+  RECHAZADO: { texto: "Ingreso no autorizado", clase: "text-destructive" },
 }
 
 /** "15:42" a partir de una fecha ISO. */
@@ -49,6 +61,7 @@ export function HistorialCliente() {
   const [fechaDesde, setFechaDesde] = useState("")
   const [fechaHasta, setFechaHasta] = useState("")
   const [cancelando, setCancelando] = useState<string | null>(null)
+  const [subiendoCul, setSubiendoCul] = useState<Visita | null>(null)
   const [visitaQR, setVisitaQR] = useState<Visita | null>(null)
   const [page, setPage] = useState(1)
   const [total, setTotal] = useState(0)
@@ -210,6 +223,11 @@ export function HistorialCliente() {
 
                   <TableCell>
                     <EstadoBadge estado={v.estado} />
+                    {v.esHuespedTemporal && (
+                      <p className={`text-xs font-medium mt-1 whitespace-nowrap ${CUL_RESIDENTE[v.verificacionCul?.estado ?? "FALTA"].clase}`}>
+                        {CUL_RESIDENTE[v.verificacionCul?.estado ?? "FALTA"].texto}
+                      </p>
+                    )}
                     {v.registros?.[0] && (
                       <div className="mt-1 space-y-0.5">
                         <p className="text-xs text-emerald-600 font-medium whitespace-nowrap">
@@ -234,6 +252,11 @@ export function HistorialCliente() {
                       >
                         <QrCode className="h-4 w-4" />
                       </Button>
+                      {v.estado === "PENDIENTE" && v.esHuespedTemporal && !["VERIFICADO", "APROBADO", "RECHAZADO"].includes(v.verificacionCul?.estado ?? "") && (
+                        <Button variant="ghost" size="sm" onClick={() => setSubiendoCul(v)} title="Subir certificado (CUL)">
+                          <FileUp className="h-4 w-4" />
+                        </Button>
+                      )}
                       {v.estado === "PENDIENTE" && (
                         <Button
                           variant="ghost"
@@ -276,6 +299,8 @@ export function HistorialCliente() {
           </div>
         )}
       </Card>
+
+      <SubirCulDialog visita={subiendoCul} onClose={() => setSubiendoCul(null)} onSubido={() => cargarVisitas(page)} />
 
       {/* Diálogo cancelar */}
       <AlertDialog open={!!cancelando} onOpenChange={(v) => { if (!v) setCancelando(null) }}>

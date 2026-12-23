@@ -44,6 +44,8 @@ export async function GET(req: NextRequest) {
           orderBy: { fechaHoraIngreso: "desc" },
           take: 1,
         },
+        // Solo el estado: los motivos y el PDF se ven en el panel de administración.
+        verificacionCul: { select: { estado: true } },
       },
       orderBy: { createdAt: "desc" },
       skip: (page - 1) * limit,
@@ -70,7 +72,7 @@ export async function POST(req: NextRequest) {
   const parsed = nuevaVisitaSchema.safeParse(body)
   if (!parsed.success) return NextResponse.json({ error: "Datos inválidos", details: parsed.error.issues }, { status: 422 })
 
-  const { nombreVisitante, dniVisitante, motivoVisita, fechaProgramada, horaInicio, horaFin, vehiculos, esRecurrente, guardarComoPlantilla, nombreAlias } = parsed.data
+  const { nombreVisitante, dniVisitante, motivoVisita, fechaProgramada, horaInicio, horaFin, vehiculos, esRecurrente, esHuespedTemporal, guardarComoPlantilla, nombreAlias } = parsed.data
 
   const [aniof, mesf, diaf] = fechaProgramada.split("-").map(Number)
   const [hiH, hiM] = horaInicio.split(":").map(Number)
@@ -80,7 +82,7 @@ export async function POST(req: NextRequest) {
   const fechaFinFull = new Date(aniof, mesf - 1, diaf, hfH, hfM)
 
   const visita = await withTenant(condominioId, async (tx) => {
-    const condominio = await tx.condominio.findUnique({ where: { id: condominioId }, select: { plan: true } })
+    const condominio = await tx.condominio.findUnique({ where: { id: condominioId }, select: { plan: true, exigirCul: true } })
     if (!(await reservarCupoVisita(tx, condominioId, condominio?.plan ?? "GRATIS"))) {
       return null
     }
@@ -99,6 +101,8 @@ export async function POST(req: NextRequest) {
         nombreVisitante, dniVisitante, motivoVisita,
         fechaProgramada: fechaBase, horaInicio: fechaInicioFull, horaFin: fechaFinFull,
         esRecurrente: esRecurrente ?? false,
+        // La marca solo tiene efecto donde se exige CUL; en otro caso se ignora.
+        esHuespedTemporal: Boolean(esHuespedTemporal && condominio?.exigirCul),
         ...(vehiculos.length > 0 ? {
           vehiculos: { create: vehiculos.map((veh) => ({ placa: veh.placa || null, marca: veh.marca || null, modelo: veh.modelo || null, color: veh.color || null })) },
         } : {}),

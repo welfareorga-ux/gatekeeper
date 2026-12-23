@@ -11,6 +11,8 @@ const schema = z.object({
   nombre: z.string().min(3).optional(),
   ruc: z.string().optional(),
   telefono: z.string().optional(),
+  /** Adecuación a pedido: exigir CUL a los huéspedes de alquiler temporal. */
+  exigirCul: z.boolean().optional(),
 })
 
 export async function PATCH(req: Request, { params }: { params: { id: string } }) {
@@ -68,6 +70,7 @@ export async function DELETE(
       await tx.registroIngreso.updateMany({ where: { vigilanteSalidaId: { in: userIds } }, data: { vigilanteSalidaId: null } })
     }
 
+    await tx.verificacionCul.deleteMany({ where: { condominioId: params.id } })
     await tx.plantillaVisita.deleteMany({ where: { OR: [{ condominioId: params.id }, { residenteId: { in: userIds } }] } })
     await tx.turnoVigilante.deleteMany({ where: { OR: [{ condominioId: params.id }, { vigilanteId: { in: userIds } }] } })
     await tx.logActividad.deleteMany({ where: { userId: { in: userIds } } })

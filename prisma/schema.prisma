@@ -23,6 +23,15 @@ enum EstadoVisita {
 }
 
 /// Dos planes, sin período de prueba: el plan GRATIS no caduca.
+/// Resultado de la verificación del Certificado Único Laboral de un huésped.
+/// VERIFICADO lo decide el sistema; APROBADO y RECHAZADO, la administración.
+enum EstadoCul {
+  VERIFICADO
+  EN_REVISION
+  APROBADO
+  RECHAZADO
+}
+
 enum PlanType {
   GRATIS
   PRO
@@ -63,6 +72,9 @@ model Condominio {
   /// Cuándo la organización pasó de Pro a Gratis. Sus empresas se conservan
   /// DIAS_CONSERVAR_EMPRESAS por si vuelve a Pro; se limpia al volver.
   pasoAGratisEn       DateTime?
+  /// Adecuación a pedido (la activa el superadmin): los huéspedes de alquiler
+  /// temporal deben presentar su Certificado Único Laboral para entrar.
+  exigirCul           Boolean  @default(false)
   createdAt          DateTime @default(now())
   updatedAt           DateTime @updatedAt
 
@@ -72,6 +84,7 @@ model Condominio {
   plantillas PlantillaVisita[]
   empresas   Empresa[]
   vigilanciaEmpresas VigilanteEmpresa[]
+  verificacionesCul  VerificacionCul[]
 
   @@index([activo])
 }
@@ -143,6 +156,7 @@ model User {
   salidas         RegistroIngreso[] @relation("VigilanteSalida")
   logs            LogActividad[]
   empresasVigiladas VigilanteEmpresa[]
+  culRevisados    VerificacionCul[]
 
   @@index([email])
   @@index([rol])
@@ -169,10 +183,14 @@ model Visita {
   observaciones   String?
   codigoQR        String       @unique @default(cuid())
   esRecurrente    Boolean      @default(false)
+  /// Huésped de Airbnb u otra app de alquiler temporal. Si la organización
+  /// exige CUL, no puede entrar sin una verificación aprobada.
+  esHuespedTemporal Boolean    @default(false)
   createdAt       DateTime     @default(now())
 
   vehiculos Vehiculo[]
   registros RegistroIngreso[]
+  verificacionCul VerificacionCul?
 
   @@index([residenteId])
   @@index([condominioId])
@@ -268,4 +286,31 @@ model PasswordResetToken {
 
   @@index([email])
   @@index([token])
+}
+
+/// Verificación del Certificado Único Laboral (CUL) de un huésped temporal.
+/// Guarda el resultado y el PDF solo mientras la administración lo revisa:
+/// el PDF se borra al verificarse o al decidir. No se guarda nada más del
+/// certificado (domicilio, trayectoria ni experiencia laboral).
+model VerificacionCul {
+  id                   String      @id @default(cuid())
+  visitaId             String      @unique
+  visita               Visita      @relation(fields: [visitaId], references: [id], onDelete: Cascade)
+  condominioId         String
+  condominio           Condominio  @relation(fields: [condominioId], references: [id])
+  estado               EstadoCul
+  /// Códigos de MotivoCul (lib/cul/evaluar.ts) por los que fue a revisión.
+  motivos              String[]
+  codigoCertificado    String?
+  fechaEmision         DateTime?
+  fechaCaducidad       DateTime?
+  registraAntecedentes Boolean?
+  pdf                  Bytes?
+  revisadoPorId        String?
+  revisadoPor          User?       @relation(fields: [revisadoPorId], references: [id], onDelete: SetNull)
+  revisadoEn           DateTime?
+  createdAt            DateTime    @default(now())
+  updatedAt            DateTime    @updatedAt
+
+  @@index([condominioId, estado])
 }

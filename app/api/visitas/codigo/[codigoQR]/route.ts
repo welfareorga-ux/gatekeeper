@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { getServerSession } from "next-auth"
 import { authOptions } from "@/lib/auth"
 import { withTenant } from "@/lib/tenant"
+import { anotarCulPorteria, SELECT_CUL_PORTERIA } from "@/lib/cul/porteria"
 import { filtroEmpresaVigilante } from "@/lib/empresa"
 import { checkRateLimit, getClientIP } from "@/lib/rate-limit"
 import { EstadoVisita } from "@prisma/client"
@@ -32,7 +33,8 @@ export async function GET(req: NextRequest, { params }: { params: { codigoQR: st
   let visita
   try {
     // findFirst (no findUnique) + withTenant: condominioId inyectado y RLS por contexto.
-    visita = await withTenant(condominioId, async (tx) => tx.visita.findFirst({
+    visita = await withTenant(condominioId, async (tx) => {
+      const v = await tx.visita.findFirst({
       where: {
         codigoQR: codigo,
         estado: { notIn: [EstadoVisita.CANCELADO] },
@@ -44,8 +46,11 @@ export async function GET(req: NextRequest, { params }: { params: { codigoQR: st
         // (la plataforma le notifica el ingreso/salida por email automáticamente).
         residente: { select: { id: true, nombre: true, direccion: true } },
         registros: { where: { fechaHoraSalida: null }, take: 1, orderBy: { fechaHoraIngreso: "desc" } },
+        verificacionCul: SELECT_CUL_PORTERIA,
       },
-    }))
+      })
+      return v ? (await anotarCulPorteria(tx, condominioId, [v]))[0] : null
+    })
   } catch (err) {
     console.error("[codigo] DB error:", err)
     return NextResponse.json({ error: "Error de base de datos", detail: String(err) }, { status: 500 })

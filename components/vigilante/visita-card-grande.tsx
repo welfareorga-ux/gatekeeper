@@ -9,8 +9,9 @@ import { EstadoBadge } from "@/components/visitas/estado-badge"
 import { Textarea } from "@/components/ui/textarea"
 import { Label } from "@/components/ui/label"
 import {
-  LogIn, LogOut, Loader2, MapPin, User, Car, Clock, FileText, CheckCircle2
+  LogIn, LogOut, Loader2, MapPin, User, Car, Clock, FileText, CheckCircle2, ShieldCheck, ShieldAlert,
 } from "lucide-react"
+import { culPermiteIngreso, mensajeCulPorteria, type EstadoCulPorteria } from "@/lib/cul/porteria"
 import { formatFechaHora } from "@/lib/utils"
 import type { EstadoVisita } from "@prisma/client"
 
@@ -22,6 +23,8 @@ type Visita = {
   vehiculos: Vehiculo[]
   residente: { nombre: string; direccion?: string }
   registros: Array<{ id: string; fechaHoraIngreso: string }>
+  /** Estado del CUL para portería (solo huéspedes temporales donde se exige). */
+  cul?: EstadoCulPorteria
 }
 
 interface Props {
@@ -37,7 +40,10 @@ export function VisitaCardGrande({ visita, onAccionCompletada }: Props) {
 
   const esPendiente = visita.estado === "PENDIENTE"
   const esIngresado = visita.estado === "INGRESADO"
-  const esAccionable = esPendiente || esIngresado
+  const cul = visita.cul ?? null
+  // El CUL solo frena el INGRESO; la salida siempre se puede registrar.
+  const bloqueadoPorCul = esPendiente && !culPermiteIngreso(cul)
+  const esAccionable = (esPendiente || esIngresado) && !bloqueadoPorCul
   const vehiculoPrincipal = visita.vehiculos[0]
 
   const colorHeader = esPendiente
@@ -188,6 +194,21 @@ export function VisitaCardGrande({ visita, onAccionCompletada }: Props) {
           )}
         </div>
 
+        {/* Certificado del huésped temporal: sin motivos ni datos sensibles */}
+        {cul && (
+          culPermiteIngreso(cul) ? (
+            <div className="flex items-center gap-2 rounded-xl border border-green-600/50 bg-green-900/20 px-4 py-3 text-green-400">
+              <ShieldCheck className="h-5 w-5 shrink-0" />
+              <p className="font-semibold">Huésped temporal: certificado (CUL) {cul === "APROBADO" ? "aprobado por la administración" : "verificado"}</p>
+            </div>
+          ) : (
+            <div className={`flex items-start gap-2 rounded-xl border px-4 py-3 ${cul === "RECHAZADO" ? "border-red-600/60 bg-red-900/20 text-red-400" : "border-amber-500/60 bg-amber-900/20 text-amber-400"}`}>
+              <ShieldAlert className="h-5 w-5 shrink-0 mt-0.5" />
+              <p className="font-semibold">{mensajeCulPorteria(cul)}</p>
+            </div>
+          )
+        )}
+
         {/* Notas opcionales */}
         {mostrarNotas && (
           <div className="space-y-1.5">
@@ -237,7 +258,9 @@ export function VisitaCardGrande({ visita, onAccionCompletada }: Props) {
         ) : (
           <div className="w-full h-[60px] rounded-2xl bg-muted/30 flex items-center justify-center">
             <p className="text-muted-foreground font-medium">
-              Visita en estado {visita.estado} — no se puede registrar acción
+              {bloqueadoPorCul
+                ? "Ingreso bloqueado hasta que el certificado esté aprobado"
+                : `Visita en estado ${visita.estado} — no se puede registrar acción`}
             </p>
           </div>
         )}
