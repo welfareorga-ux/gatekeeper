@@ -22,7 +22,7 @@ export default function TerminosPage() {
       <main className="container max-w-4xl mx-auto px-4 py-12 space-y-8">
         <div className="space-y-2">
           <h1 className="text-3xl font-bold">Términos y Condiciones</h1>
-          <p className="text-muted-foreground text-sm">Última actualización: 15 de setiembre de 2026</p>
+          <p className="text-muted-foreground text-sm">Última actualización: 22 de diciembre de 2026</p>
         </div>
 
         <div className="prose prose-neutral dark:prose-invert max-w-none space-y-8 text-sm leading-relaxed">
@@ -148,10 +148,87 @@ export default function TerminosPage() {
               propios de Gatekeeper sobre el plan Pro o sobre el paquete de visitas extra, que no usan
               cookies publicitarias ni envían tus datos a nadie.
             </p>
+            <p>
+              <strong>Certificado Único Laboral (CUL) de huéspedes.</strong> Solo en las organizaciones que
+              activan el servicio descrito en la sección 10. Del certificado se leen únicamente el código,
+              el tipo y número de documento, las fechas de emisión y caducidad, y si registra o no
+              antecedentes; no se leen ni se guardan el domicilio, la trayectoria educativa ni la
+              experiencia laboral. Se conserva el resultado de la verificación junto con la visita. El
+              archivo PDF se guarda solo mientras la administración lo revisa: se borra al verificarse,
+              al decidir la administración o, a más tardar, siete días después de la visita. Solo los
+              administradores de la organización pueden ver el motivo y el PDF; el personal de vigilancia
+              ve únicamente si el huésped puede ingresar. Estos datos no se usan con ningún otro fin ni se
+              comparten con terceros.
+            </p>
           </section>
 
           <section className="space-y-3">
-            <h2 className="text-xl font-semibold">10. Limitación de responsabilidad</h2>
+            <h2 className="text-xl font-semibold">10. Verificación de certificados de huéspedes (servicio opcional)</h2>
+            <p>
+              Gatekeeper ofrece, solo a pedido de la organización, la verificación automática del
+              Certificado Único Laboral (CUL) que emite el Ministerio de Trabajo y Promoción del Empleo,
+              para huéspedes de alquiler temporal. Al activarlo, la organización acepta lo siguiente:
+            </p>
+            <ul className="list-disc pl-6 space-y-2">
+              <li>
+                <strong>Criterios propios de cada organización.</strong> Cada edificio o condominio define
+                y se reserva sus propios mecanismos y criterios de admisión, conforme a su reglamento
+                interno y a los acuerdos de su junta de propietarios. Gatekeeper no establece, recomienda
+                ni valida criterios de admisión, y no califica la conducta ni la reputación de ninguna
+                persona.
+              </li>
+              <li>
+                <strong>Verificación técnica, no decisión.</strong> La plataforma comprueba la firma
+                digital del certificado, que el documento coincida con el de la visita, su vigencia y lo
+                que el propio certificado declara. No consulta otras fuentes. Cuando algo no se puede
+                verificar, la visita pasa a revisión de la administración: Gatekeeper nunca niega por sí
+                misma el ingreso de una persona. La decisión final es siempre de la organización.
+              </li>
+              <li>
+                <strong>Origen de la información.</strong> El contenido del certificado proviene del
+                Ministerio de Trabajo y de las entidades públicas que lo alimentan. Gatekeeper no
+                garantiza su exactitud, integridad ni actualización, ni la detección de documentos
+                alterados por medios que no afecten la firma digital.
+              </li>
+              <li>
+                <strong>Roles en el tratamiento de datos.</strong> La organización es la titular del banco
+                de datos y responsable del tratamiento de los datos de sus visitantes y huéspedes.
+                Gatekeeper actúa como encargado del tratamiento: trata esos datos por cuenta de la
+                organización, siguiendo sus instrucciones y solo para controlar el acceso.
+              </li>
+              <li>
+                <strong>Obligaciones de la organización.</strong> Contar con una base legal para exigir el
+                certificado (por ejemplo, su reglamento interno o un acuerdo de junta); obtener, por sí o
+                mediante el residente que registra al huésped, el consentimiento previo, informado, expreso
+                e inequívoco del titular; informarle la finalidad; atender sus derechos de acceso,
+                rectificación, cancelación y oposición; usar el resultado solo para controlar el ingreso;
+                mantenerlo en reserva, y no aplicar criterios discriminatorios. El residente que sube un
+                certificado declara contar con el consentimiento de su titular.
+              </li>
+              <li>
+                <strong>Indemnidad.</strong> La organización mantendrá indemne a Gatekeeper frente a
+                reclamos, denuncias, sanciones administrativas o demandas de terceros que se originen en
+                sus criterios de admisión, en las decisiones de ingreso que tome, en la falta de
+                consentimiento del titular o en el uso que haga del resultado de la verificación.
+              </li>
+              <li>
+                <strong>Límite de responsabilidad.</strong> Gatekeeper no responde por daños derivados de
+                admitir o negar el ingreso a una persona, por errores u omisiones del certificado, por la
+                falta de disponibilidad de los servicios del Estado ni por cambios en el formato del
+                certificado. En todo caso, la responsabilidad de Gatekeeper por este servicio no
+                superará el monto pagado por la organización en los doce meses anteriores al hecho que
+                origine el reclamo.
+              </li>
+              <li>
+                <strong>Cambios y suspensión.</strong> Gatekeeper puede modificar o suspender este servicio
+                si cambia la normativa aplicable, el formato o la firma del certificado, o si lo ordena una
+                autoridad competente, avisando a la organización.
+              </li>
+            </ul>
+          </section>
+
+          <section className="space-y-3">
+            <h2 className="text-xl font-semibold">11. Limitación de responsabilidad</h2>
             <p>
               Gatekeeper no se responsabiliza por daños derivados del uso indebido del sistema, errores
               en los datos ingresados por los usuarios, ni por hechos de seguridad física ocurridos en
@@ -161,7 +238,7 @@ export default function TerminosPage() {
           </section>
 
           <section className="space-y-3">
-            <h2 className="text-xl font-semibold">11. Resolución de controversias</h2>
+            <h2 className="text-xl font-semibold">12. Resolución de controversias</h2>
             <p>
               Ante cualquier controversia, las partes se someten a los órganos competentes del Perú.
               El cliente puede presentar reclamos ante INDECOPI a través de nuestro{" "}
@@ -172,7 +249,7 @@ export default function TerminosPage() {
           </section>
 
           <section className="space-y-3">
-            <h2 className="text-xl font-semibold">12. Modificaciones</h2>
+            <h2 className="text-xl font-semibold">13. Modificaciones</h2>
             <p>
               Nos reservamos el derecho de modificar estos términos. Los cambios serán notificados por
               correo electrónico con al menos 15 días de anticipación. El uso continuado del servicio
