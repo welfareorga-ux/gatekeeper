@@ -6,7 +6,12 @@ import { evaluarCul, type ResultadoEvaluacion } from "./evaluar"
 /** Tamaño máximo del PDF. Un CUL real pesa unos 240 KB. */
 export const MAX_BYTES_CUL = 2 * 1024 * 1024
 
-export async function evaluarPdfCul(pdf: Buffer, documentoVisita: string, vigenteHasta: Date): Promise<ResultadoEvaluacion> {
+export async function evaluarPdfCul(
+  pdf: Buffer,
+  documentoVisita: string,
+  vigenteHasta: Date,
+  tipoDocumentoVisita?: "DNI" | "CE",
+): Promise<ResultadoEvaluacion> {
   const firma = verificarFirmaCul(pdf)
   let texto = ""
   try {
@@ -15,7 +20,7 @@ export async function evaluarPdfCul(pdf: Buffer, documentoVisita: string, vigent
     // PDF ilegible: interpretarTextoCul("") marca NO_ES_CUL y va a revisión.
   }
   if (!firma.valida) console.warn("[cul] firma no válida:", firma.motivo)
-  return evaluarCul({ firma, lectura: interpretarTextoCul(texto), documentoVisita, vigenteHasta })
+  return evaluarCul({ firma, lectura: interpretarTextoCul(texto), documentoVisita, vigenteHasta, tipoDocumentoVisita })
 }
 
 /**

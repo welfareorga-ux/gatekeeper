@@ -88,10 +88,20 @@ function sumarMeses(fecha: Date, meses: number): Date {
   return d
 }
 
+/** Tipo de documento que declara el certificado, si se reconoce. */
+function tipoDocumentoCul(texto: string | undefined): "DNI" | "CE" | undefined {
+  if (!texto) return undefined
+  if (/EXTRANJER/.test(texto)) return "CE"
+  if (/\bDNI\b|IDENTIDAD/.test(texto)) return "DNI"
+  return undefined
+}
+
 export function evaluarCul(params: {
   firma: ResultadoFirma
   lectura: LecturaCul
   documentoVisita: string
+  /** Tipo registrado en la visita; si no se indica, solo se compara el número. */
+  tipoDocumentoVisita?: "DNI" | "CE"
   /** Hasta cuándo debe estar vigente: el fin de la visita. */
   vigenteHasta: Date
   ahora?: Date
@@ -103,7 +113,9 @@ export function evaluarCul(params: {
   if (!firma.valida) motivos.push("FIRMA_INVALIDA")
   if (!lectura.esCul) motivos.push("NO_ES_CUL")
 
-  if (lectura.numeroDocumento && !mismoDocumento(lectura.numeroDocumento, documentoVisita)) {
+  const tipoCul = tipoDocumentoCul(lectura.tipoDocumento)
+  const otroTipo = Boolean(params.tipoDocumentoVisita && tipoCul && tipoCul !== params.tipoDocumentoVisita)
+  if (otroTipo || (lectura.numeroDocumento && !mismoDocumento(lectura.numeroDocumento, documentoVisita))) {
     motivos.push("DOCUMENTO_NO_COINCIDE")
   }
 

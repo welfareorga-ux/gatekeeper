@@ -25,6 +25,12 @@ enum EstadoVisita {
 /// Dos planes, sin período de prueba: el plan GRATIS no caduca.
 /// Resultado de la verificación del Certificado Único Laboral de un huésped.
 /// VERIFICADO lo decide el sistema; APROBADO y RECHAZADO, la administración.
+/// Documento del visitante. El pasaporte no se admite (no permite sacar el CUL).
+enum TipoDocumento {
+  DNI
+  CE
+}
+
 enum EstadoCul {
   VERIFICADO
   EN_REVISION
@@ -174,7 +180,10 @@ model Visita {
   empresaId       String?
   empresa         Empresa?     @relation(fields: [empresaId], references: [id])
   nombreVisitante String
+  // Número del documento (DNI o carné de extranjería, según el tipo). El
+  // nombre de la columna se mantiene por compatibilidad.
   dniVisitante    String
+  tipoDocumentoVisitante TipoDocumento @default(DNI)
   motivoVisita    String
   fechaProgramada DateTime
   horaInicio      DateTime

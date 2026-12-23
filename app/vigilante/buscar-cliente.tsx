@@ -2,6 +2,7 @@
 
 import { useState, useRef, useCallback } from "react"
 import dynamic from "next/dynamic"
+import { busquedaDocumentoValida } from "@/lib/validations/documento"
 import { toast } from "sonner"
 import { normalizarPlacaInput, validarPlaca } from "@/lib/validations/placa"
 import { Button } from "@/components/ui/button"
@@ -28,7 +29,7 @@ const QrScanner = dynamic(
 type VehiculoResult = { id: string; placa: string | null; marca?: string; modelo?: string; color?: string }
 type VisitaResult = {
   id: string; codigoQR: string; estado: EstadoVisita
-  nombreVisitante: string; dniVisitante: string; motivoVisita: string
+  nombreVisitante: string; dniVisitante: string; tipoDocumentoVisitante?: "DNI" | "CE"; motivoVisita: string
   horaInicio: string; horaFin: string
   vehiculos: VehiculoResult[]
   residente: { id: string; nombre: string; direccion?: string }
@@ -110,7 +111,7 @@ export function BuscarCliente() {
 
   const buscarPorDni = useCallback(async () => {
     const d = dni.trim()
-    if (!d || d.length !== 8) return
+    if (!busquedaDocumentoValida(d)) return
 
     setBuscando(true)
     setResultado(null)
@@ -189,14 +190,14 @@ export function BuscarCliente() {
   }
 
   function handleDniChange(e: React.ChangeEvent<HTMLInputElement>) {
-    setDni(e.target.value.replace(/\D/g, "").slice(0, 8))
+    setDni(e.target.value.replace(/\D/g, "").slice(0, 12))
     setResultado(null)
   }
 
   function handleKeyDown(e: React.KeyboardEvent) {
     if (e.key === "Enter") {
       if (modoBusqueda === "placa" && placa.trim()) buscarPorPlaca()
-      if (modoBusqueda === "dni" && dni.length === 8) buscarPorDni()
+      if (modoBusqueda === "dni" && busquedaDocumentoValida(dni)) buscarPorDni()
       if (modoBusqueda === "qr" && codigo.trim()) buscarPorCodigo()
     }
   }
@@ -235,7 +236,7 @@ export function BuscarCliente() {
   }
 
   const placaEsValida = validarPlaca(placa) || /^\d{3}$/.test(placa)
-  const dniEsValido = /^[0-9]{8}$/.test(dni)
+  const dniEsValido = busquedaDocumentoValida(dni)
 
   return (
     <div className="flex flex-col items-center px-4 py-8 gap-8 max-w-2xl mx-auto w-full">
@@ -261,7 +262,7 @@ export function BuscarCliente() {
               : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
           }`}
         >
-          <User className="h-4 w-4" /> DNI
+          <User className="h-4 w-4" /> DNI / CE
         </button>
         <button
           type="button"
@@ -318,7 +319,7 @@ export function BuscarCliente() {
         ) : modoBusqueda === "dni" ? (
           <>
             <p className="text-center text-muted-foreground text-sm tracking-widest uppercase">
-              Ingresa el DNI del visitante
+              Ingresa el DNI o carné de extranjería
             </p>
             <input
               ref={inputRef}
@@ -330,9 +331,9 @@ export function BuscarCliente() {
               autoFocus
               autoComplete="off"
               spellCheck={false}
-              maxLength={8}
+              maxLength={12}
               placeholder="12345678"
-              aria-label="DNI del visitante"
+              aria-label="DNI o carné de extranjería del visitante"
               className={`
                 w-full rounded-2xl border-2 bg-card text-center font-mono font-bold
                 tracking-widest outline-none transition-all
@@ -432,7 +433,7 @@ export function BuscarCliente() {
               <div>
                 <p className="text-xl font-bold text-destructive">
                   {modoBusqueda === "placa" ? "Placa no registrada"
-                    : modoBusqueda === "dni" ? "DNI no registrado"
+                    : modoBusqueda === "dni" ? "Documento no registrado"
                     : "Código no válido"}
                 </p>
                 <p className="text-muted-foreground text-sm mt-1">

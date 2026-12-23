@@ -6,6 +6,7 @@ import { anotarCulPorteria, SELECT_CUL_PORTERIA } from "@/lib/cul/porteria"
 import { filtroEmpresaVigilante } from "@/lib/empresa"
 import { checkRateLimit, getClientIP } from "@/lib/rate-limit"
 import { EstadoVisita } from "@prisma/client"
+import { busquedaDocumentoValida, variantesBusqueda } from "@/lib/validations/documento"
 
 const PRIORIDAD: Record<EstadoVisita, number> = {
   INGRESADO: 1, PENDIENTE: 2, SALIDO: 3, EXPIRADO: 4, CANCELADO: 5,
@@ -27,16 +28,17 @@ export async function GET(req: NextRequest, { params }: { params: { dni: string 
     )
   }
 
+  // DNI o carné de extranjería: el vigilante escribe el número que ve.
   const dni = decodeURIComponent(params.dni).trim().replace(/\D/g, "")
-  if (!/^[0-9]{8}$/.test(dni)) {
-    return NextResponse.json({ error: "DNI inválido" }, { status: 400 })
+  if (!busquedaDocumentoValida(dni)) {
+    return NextResponse.json({ error: "Documento inválido" }, { status: 400 })
   }
 
   let visitas
   try {
     visitas = await withTenant(condominioId, async (tx) => anotarCulPorteria(tx, condominioId, await tx.visita.findMany({
       where: {
-        dniVisitante: dni,
+        dniVisitante: { in: variantesBusqueda(dni) },
         estado: { notIn: [EstadoVisita.CANCELADO] },
         ...(await filtroEmpresaVigilante(tx, session.user.id)),
       },
@@ -60,7 +62,7 @@ export async function GET(req: NextRequest, { params }: { params: { dni: string 
 
   if (ordenadas.length === 0) {
     return NextResponse.json(
-      { encontrado: false, mensaje: "DNI no registrado en ninguna visita activa" },
+      { encontrado: false, mensaje: "Documento no registrado en ninguna visita activa" },
       { headers: { "X-RateLimit-Remaining": String(remaining) } }
     )
   }

@@ -11,6 +11,7 @@ import { Label } from "@/components/ui/label"
 import {
   LogIn, LogOut, Loader2, MapPin, User, Car, Clock, FileText, CheckCircle2, ShieldCheck, ShieldAlert,
 } from "lucide-react"
+import { ETIQUETA_DOCUMENTO } from "@/lib/validations/documento"
 import { culPermiteIngreso, mensajeCulPorteria, type EstadoCulPorteria } from "@/lib/cul/porteria"
 import { formatFechaHora } from "@/lib/utils"
 import type { EstadoVisita } from "@prisma/client"
@@ -18,7 +19,7 @@ import type { EstadoVisita } from "@prisma/client"
 type Vehiculo = { id: string; placa: string | null; marca?: string; modelo?: string; color?: string }
 type Visita = {
   id: string; codigoQR: string; estado: EstadoVisita
-  nombreVisitante: string; dniVisitante: string; motivoVisita: string
+  nombreVisitante: string; dniVisitante: string; tipoDocumentoVisitante?: "DNI" | "CE"; motivoVisita: string
   horaInicio: string; horaFin: string
   vehiculos: Vehiculo[]
   residente: { nombre: string; direccion?: string }
@@ -135,7 +136,7 @@ export function VisitaCardGrande({ visita, onAccionCompletada }: Props) {
               <User className="h-3 w-3" /> Visitante
             </p>
             <p className="font-semibold text-lg leading-tight">{visita.nombreVisitante}</p>
-            <p className="text-muted-foreground text-sm">DNI: {visita.dniVisitante}</p>
+            <p className="text-muted-foreground text-sm">{ETIQUETA_DOCUMENTO[visita.tipoDocumentoVisitante ?? "DNI"]}: {visita.dniVisitante}</p>
           </div>
           <div>
             <p className="text-xs text-muted-foreground uppercase tracking-wide flex items-center gap-1 mb-1">

@@ -16,7 +16,7 @@ import { Trash2, ArrowRight, BookMarked, PlusCircle, Car } from "lucide-react"
 type Plantilla = {
   id: string
   nombreAlias: string
-  datosVisitanteJSON: { nombreVisitante: string; dniVisitante: string; motivoVisita: string }
+  datosVisitanteJSON: { nombreVisitante: string; dniVisitante: string; tipoDocumentoVisitante?: "DNI" | "CE"; motivoVisita: string }
   datosVehiculoJSON: Array<{ placa: string; marca?: string; modelo?: string; color?: string }>
   createdAt: string
 }
@@ -55,6 +55,7 @@ export function PlantillasCliente() {
       JSON.stringify({
         nombreVisitante: p.datosVisitanteJSON.nombreVisitante,
         dniVisitante: p.datosVisitanteJSON.dniVisitante,
+        tipoDocumentoVisitante: p.datosVisitanteJSON.tipoDocumentoVisitante ?? "DNI",
         motivoVisita: p.datosVisitanteJSON.motivoVisita,
         vehiculos: p.datosVehiculoJSON,
       })
@@ -109,7 +110,7 @@ export function PlantillasCliente() {
             <CardContent className="space-y-3">
               <div className="text-sm space-y-1">
                 <p className="font-medium">{p.datosVisitanteJSON.nombreVisitante}</p>
-                <p className="text-muted-foreground text-xs">DNI: {p.datosVisitanteJSON.dniVisitante}</p>
+                <p className="text-muted-foreground text-xs">{p.datosVisitanteJSON.tipoDocumentoVisitante ?? "DNI"}: {p.datosVisitanteJSON.dniVisitante}</p>
                 <p className="text-muted-foreground text-xs truncate">{p.datosVisitanteJSON.motivoVisita}</p>
               </div>
 

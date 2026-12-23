@@ -7,6 +7,7 @@ import { EstadoVisita } from "@prisma/client"
 import { reservarCupoVisita } from "@/lib/cupos-plan"
 import { LIMITES_GRATIS } from "@/lib/limites-plan"
 import { avisosParaResidente } from "@/lib/cul/evaluar"
+import { normalizarDocumento } from "@/lib/validations/documento"
 
 export async function GET(req: NextRequest) {
   const session = await getServerSession(authOptions)
@@ -84,7 +85,8 @@ export async function POST(req: NextRequest) {
   const parsed = nuevaVisitaSchema.safeParse(body)
   if (!parsed.success) return NextResponse.json({ error: "Datos inválidos", details: parsed.error.issues }, { status: 422 })
 
-  const { nombreVisitante, dniVisitante, motivoVisita, fechaProgramada, horaInicio, horaFin, vehiculos, esRecurrente, esHuespedTemporal, guardarComoPlantilla, nombreAlias } = parsed.data
+  const { nombreVisitante, motivoVisita, fechaProgramada, horaInicio, horaFin, vehiculos, esRecurrente, esHuespedTemporal, guardarComoPlantilla, nombreAlias, tipoDocumentoVisitante } = parsed.data
+  const dniVisitante = normalizarDocumento(tipoDocumentoVisitante, parsed.data.dniVisitante)
 
   const [aniof, mesf, diaf] = fechaProgramada.split("-").map(Number)
   const [hiH, hiM] = horaInicio.split(":").map(Number)
@@ -110,7 +112,7 @@ export async function POST(req: NextRequest) {
       data: {
         residenteId: session.user.id,
         empresaId: anfitrion?.empresaId ?? null,
-        nombreVisitante, dniVisitante, motivoVisita,
+        nombreVisitante, dniVisitante, tipoDocumentoVisitante, motivoVisita,
         fechaProgramada: fechaBase, horaInicio: fechaInicioFull, horaFin: fechaFinFull,
         esRecurrente: esRecurrente ?? false,
         // La marca solo tiene efecto donde se exige CUL; en otro caso se ignora.
@@ -122,7 +124,7 @@ export async function POST(req: NextRequest) {
       include: { vehiculos: true },
     })
     if (guardarComoPlantilla && nombreAlias) {
-      await tx.plantillaVisita.create({ data: { residenteId: session.user.id, nombreAlias, datosVisitanteJSON: { nombreVisitante, dniVisitante, motivoVisita }, datosVehiculoJSON: vehiculos } })
+      await tx.plantillaVisita.create({ data: { residenteId: session.user.id, nombreAlias, datosVisitanteJSON: { nombreVisitante, dniVisitante, tipoDocumentoVisitante, motivoVisita }, datosVehiculoJSON: vehiculos } })
     }
     await tx.logActividad.create({ data: { userId: session.user.id, accion: "CREAR_VISITA", detalle: `Visita para ${nombreVisitante}${vehiculos.length > 0 ? ` | ${vehiculos.map((v) => v.placa || "sin placa").join(", ")}` : " | sin vehículo"}` } })
     return v

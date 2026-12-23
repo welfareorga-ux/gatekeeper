@@ -12,6 +12,8 @@ import { Label } from "@/components/ui/label"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { NOMBRE_DOCUMENTO, type TipoDocumentoVisitante } from "@/lib/validations/documento"
 import { VisitaQrDialog } from "@/components/visitas/visita-qr-dialog"
 import {
   PlusCircle, Trash2, Loader2, Car, User, Calendar, FileText, ShieldCheck
@@ -35,9 +37,10 @@ export function NuevaVisitaForm({ exigirCul = false }: { exigirCul?: boolean }) 
     const raw = sessionStorage.getItem("gatekeeper_plantilla")
     if (raw) {
       try {
-        const p = JSON.parse(raw) as { nombreVisitante: string; dniVisitante: string; motivoVisita: string; vehiculos: VehiculoForm[] }
+        const p = JSON.parse(raw) as { nombreVisitante: string; dniVisitante: string; tipoDocumentoVisitante?: TipoDocumentoVisitante; motivoVisita: string; vehiculos: VehiculoForm[] }
         setNombreVisitante(p.nombreVisitante ?? "")
         setDniVisitante(p.dniVisitante ?? "")
+        setTipoDocumento(p.tipoDocumentoVisitante === "CE" ? "CE" : "DNI")
         setMotivoVisita(p.motivoVisita ?? "")
         if (Array.isArray(p.vehiculos) && p.vehiculos.length > 0) {
           setVehiculos(p.vehiculos.slice(0, 3).map((v) => ({
@@ -53,6 +56,7 @@ export function NuevaVisitaForm({ exigirCul = false }: { exigirCul?: boolean }) 
   // Campos
   const [nombreVisitante, setNombreVisitante] = useState("")
   const [dniVisitante, setDniVisitante] = useState("")
+  const [tipoDocumento, setTipoDocumento] = useState<TipoDocumentoVisitante>("DNI")
   const [motivoVisita, setMotivoVisita] = useState("")
   const [fechaProgramada, setFechaProgramada] = useState(() => {
     const d = new Date()
@@ -106,7 +110,7 @@ export function NuevaVisitaForm({ exigirCul = false }: { exigirCul?: boolean }) 
     setErrors({})
 
     const data = {
-      nombreVisitante, dniVisitante, motivoVisita,
+      nombreVisitante, dniVisitante, tipoDocumentoVisitante: tipoDocumento, motivoVisita,
       fechaProgramada, horaInicio, horaFin, vehiculos,
       esRecurrente, guardarComoPlantilla,
       esHuespedTemporal: exigirCul && esHuespedTemporal,
@@ -198,14 +202,26 @@ export function NuevaVisitaForm({ exigirCul = false }: { exigirCul?: boolean }) 
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="dni">DNI (8 dígitos) *</Label>
-              <Input
-                id="dni"
-                placeholder="12345678"
-                maxLength={8}
-                value={dniVisitante}
-                onChange={(e) => setDniVisitante(e.target.value.replace(/\D/g, ""))}
-              />
+              <Label htmlFor="dni">Documento de identidad *</Label>
+              <div className="flex gap-2">
+                <Select value={tipoDocumento} onValueChange={(v) => setTipoDocumento(v as TipoDocumentoVisitante)}>
+                  <SelectTrigger className="w-[9.5rem] shrink-0" aria-label="Tipo de documento">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="DNI">{NOMBRE_DOCUMENTO.DNI}</SelectItem>
+                    <SelectItem value="CE">{NOMBRE_DOCUMENTO.CE}</SelectItem>
+                  </SelectContent>
+                </Select>
+                <Input
+                  id="dni"
+                  inputMode="numeric"
+                  placeholder={tipoDocumento === "DNI" ? "12345678" : "001234567"}
+                  maxLength={tipoDocumento === "DNI" ? 8 : 12}
+                  value={dniVisitante}
+                  onChange={(e) => setDniVisitante(e.target.value.replace(/\D/g, ""))}
+                />
+              </div>
               {errors.dniVisitante && <p className="text-xs text-destructive">{errors.dniVisitante}</p>}
             </div>
 
@@ -398,7 +414,7 @@ export function NuevaVisitaForm({ exigirCul = false }: { exigirCul?: boolean }) 
                 <div className="ml-6 space-y-3">
                   <p className="text-sm text-muted-foreground">
                     Tu edificio pide el Certificado Único Laboral (CUL) del huésped. Lo saca gratis en
-                    gob.pe y dura 3 meses. La plataforma lo verifica sola; si hay alguna observación,
+                    gob.pe con su DNI o carné de extranjería (no con pasaporte) y dura 3 meses. La plataforma lo verifica sola; si hay alguna observación,
                     lo revisa la administración. El vigilante no ve el contenido del certificado.
                   </p>
                   <div className="space-y-1.5">

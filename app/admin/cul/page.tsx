@@ -18,7 +18,7 @@ export default async function CulPage() {
   const hace30 = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000)
   const visita = {
     select: {
-      nombreVisitante: true, dniVisitante: true, fechaProgramada: true, horaInicio: true,
+      nombreVisitante: true, dniVisitante: true, tipoDocumentoVisitante: true, fechaProgramada: true, horaInicio: true,
       residente: { select: { nombre: true, direccion: true } },
     },
   } as const
@@ -42,7 +42,7 @@ export default async function CulPage() {
   const listaPendientes: CulPendiente[] = pendientes.map((p) => ({
     id: p.id,
     visitante: p.visita.nombreVisitante,
-    dni: p.visita.dniVisitante,
+    dni: `${p.visita.tipoDocumentoVisitante} ${p.visita.dniVisitante}`,
     departamento: p.visita.residente.direccion ?? "Sin dirección",
     residente: p.visita.residente.nombre,
     llegada: p.visita.horaInicio.toISOString(),

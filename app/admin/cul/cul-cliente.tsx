@@ -66,7 +66,7 @@ export function CulCliente({ pendientes, decididos }: { pendientes: CulPendiente
             <Card key={p.id} className="border-amber-500/40">
               <CardHeader className="pb-2">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <CardTitle className="text-base">{p.visitante} <span className="font-normal text-muted-foreground">· DNI {p.dni}</span></CardTitle>
+                  <CardTitle className="text-base">{p.visitante} <span className="font-normal text-muted-foreground">· {p.dni}</span></CardTitle>
                   <span className="text-xs text-muted-foreground">Llega: {formatFechaHora(p.llegada)}</span>
                 </div>
                 <p className="text-sm text-muted-foreground">{p.departamento} · registrado por {p.residente}</p>

@@ -1,5 +1,6 @@
 import { z } from "zod"
-import { normalizarPlacaInput, validarPlaca, dniSchema } from "./placa"
+import { normalizarPlacaInput, validarPlaca } from "./placa"
+import { TIPOS_DOCUMENTO, errorDocumento } from "./documento"
 
 export const vehiculoSchema = z.object({
   placa: z
@@ -21,7 +22,9 @@ export const nuevaVisitaSchema = z.object({
     .string()
     .min(2, "El nombre debe tener al menos 2 caracteres")
     .max(100, "El nombre es demasiado largo"),
-  dniVisitante: dniSchema,
+  tipoDocumentoVisitante: z.enum(TIPOS_DOCUMENTO).optional().default("DNI"),
+  /** Número del documento (DNI o CE). Se valida según el tipo, más abajo. */
+  dniVisitante: z.string().trim(),
   motivoVisita: z
     .string()
     .min(3, "El motivo es requerido")
@@ -40,6 +43,10 @@ export const nuevaVisitaSchema = z.object({
   guardarComoPlantilla: z.boolean().optional().default(false),
   nombreAlias: z.string().max(80).optional(),
 })
+  .superRefine((data, ctx) => {
+    const error = errorDocumento(data.tipoDocumentoVisitante, data.dniVisitante)
+    if (error) ctx.addIssue({ code: "custom", message: error, path: ["dniVisitante"] })
+  })
   .refine(
     (data) => {
       const [hi, mi] = data.horaInicio.split(":").map(Number)
@@ -65,6 +72,7 @@ export const plantillaSchema = z.object({
   datosVisitanteJSON: z.object({
     nombreVisitante: z.string(),
     dniVisitante: z.string(),
+    tipoDocumentoVisitante: z.enum(TIPOS_DOCUMENTO).optional(),
     motivoVisita: z.string(),
   }),
   datosVehiculoJSON: z.array(

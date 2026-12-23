@@ -50,7 +50,7 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
     tx.visita.findFirst({
       where: { id: params.id },
       select: {
-        id: true, residenteId: true, estado: true, esHuespedTemporal: true, dniVisitante: true, horaFin: true,
+        id: true, residenteId: true, estado: true, esHuespedTemporal: true, dniVisitante: true, tipoDocumentoVisitante: true, horaFin: true,
         residente: { select: { direccion: true, nombre: true } },
         condominio: { select: { exigirCul: true, plan: true, nombre: true } },
         verificacionCul: { select: { estado: true } },
@@ -78,7 +78,7 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
   }
 
   // 2. Verificación (fuera de la transacción: leer el PDF toma un momento).
-  const resultado = await evaluarPdfCul(pdf, visita.dniVisitante, visita.horaFin)
+  const resultado = await evaluarPdfCul(pdf, visita.dniVisitante, visita.horaFin, visita.tipoDocumentoVisitante)
 
   // 3. Guardar y dejar constancia.
   const admins = await withTenant(condominioId, async (tx) => {

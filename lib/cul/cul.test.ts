@@ -3,6 +3,8 @@ import { existsSync, readFileSync } from "node:fs"
 import { interpretarTextoCul } from "./leer"
 import { evaluarCul, mismoDocumento, avisosParaResidente } from "./evaluar"
 import { verificarFirmaCul, type ResultadoFirma } from "./firma"
+import { normalizarDocumento, errorDocumento, variantesBusqueda, busquedaDocumentoValida } from "../validations/documento"
+import { nuevaVisitaSchema } from "../validations/visita"
 
 // Texto con la misma forma que extrae unpdf de un CUL real, con datos inventados.
 function textoCul(opciones: {
@@ -111,6 +113,13 @@ describe("evaluarCul", () => {
     expect(ce.estado).toBe("VERIFICADO")
   })
 
+  it("compara el tipo de documento cuando la visita lo indica", () => {
+    const ce = textoCul({ policiales: null, tipo: "CARNE DE EXTRANJERIA", numero: "045678912" })
+    expect(evaluar(ce, { documentoVisita: "045678912", tipoDocumentoVisita: "CE" }).estado).toBe("VERIFICADO")
+    expect(evaluar(ce, { documentoVisita: "045678912", tipoDocumentoVisita: "DNI" }).motivos).toContain("DOCUMENTO_NO_COINCIDE")
+    expect(evaluar(textoCul(), { tipoDocumentoVisita: "CE" }).motivos).toContain("DOCUMENTO_NO_COINCIDE")
+  })
+
   it("manda a revisión si pide actualizar información", () => {
     expect(evaluar(textoCul({ judiciales: "Se requiere actualizar esta información" })).motivos).toContain("INFORMACION_INCOMPLETA")
   })
@@ -158,5 +167,31 @@ describe("avisosParaResidente", () => {
   })
   it("verificado no muestra avisos", () => {
     expect(avisosParaResidente("VERIFICADO", []).avisos).toEqual([])
+  })
+})
+
+describe("documento del visitante", () => {
+  it("normaliza el carné de extranjería a 9 dígitos y deja el DNI igual", () => {
+    expect(normalizarDocumento("CE", "1234567")).toBe("001234567")
+    expect(normalizarDocumento("CE", "001234567")).toBe("001234567")
+    expect(normalizarDocumento("DNI", "45678912")).toBe("45678912")
+  })
+  it("valida según el tipo", () => {
+    expect(errorDocumento("DNI", "45678912")).toBeNull()
+    expect(errorDocumento("DNI", "001234567")).not.toBeNull()
+    expect(errorDocumento("CE", "001234567")).toBeNull()
+    expect(errorDocumento("CE", "12345")).not.toBeNull()
+  })
+  it("en portería busca también con los ceros que se omitieron", () => {
+    expect(variantesBusqueda("1234567")).toEqual(["1234567", "001234567"])
+    expect(variantesBusqueda("45678912")).toEqual(["45678912", "045678912"])
+    expect(variantesBusqueda("001234567")).toEqual(["001234567"])
+    expect(busquedaDocumentoValida("12345")).toBe(false)
+  })
+  it("el formulario acepta CE y sigue exigiendo 8 dígitos al DNI", () => {
+    const base = { nombreVisitante: "Ana Prueba", motivoVisita: "Visita", fechaProgramada: "2026-12-23", horaInicio: "08:00", horaFin: "10:00" }
+    expect(nuevaVisitaSchema.safeParse({ ...base, dniVisitante: "001234567", tipoDocumentoVisitante: "CE" }).success).toBe(true)
+    expect(nuevaVisitaSchema.safeParse({ ...base, dniVisitante: "001234567" }).success).toBe(false)
+    expect(nuevaVisitaSchema.safeParse({ ...base, dniVisitante: "45678912" }).success).toBe(true)
   })
 })
