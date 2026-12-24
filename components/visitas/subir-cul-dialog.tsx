@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Loader2 } from "lucide-react"
+import { AvisoCul, type AvisoCulDatos } from "@/components/visitas/aviso-cul"
 import { subirCul, MAX_MB_CUL } from "@/lib/cul/subir-cliente"
 
 interface Props {
@@ -21,10 +22,12 @@ export function SubirCulDialog({ visita, onClose, onSubido }: Props) {
   const [archivo, setArchivo] = useState<File | null>(null)
   const [consentimiento, setConsentimiento] = useState(false)
   const [subiendo, setSubiendo] = useState(false)
+  const [aviso, setAviso] = useState<AvisoCulDatos | null>(null)
 
   function cerrar() {
     setArchivo(null)
     setConsentimiento(false)
+    setAviso(null)
     onClose()
   }
 
@@ -34,17 +37,22 @@ export function SubirCulDialog({ visita, onClose, onSubido }: Props) {
       toast.error(`El archivo pesa más de ${MAX_MB_CUL} MB`)
       return
     }
+    setAviso(null)
     setSubiendo(true)
     const r = await subirCul(visita.id, archivo)
     setSubiendo(false)
     if (!r.ok) {
-      toast.error(r.mensaje)
+      setAviso({ mensaje: r.mensaje, avisos: [] })
       return
     }
-    if (r.estado === "VERIFICADO") toast.success(r.mensaje)
-    else toast.info(r.mensaje, { description: r.avisos.join(" · ") || undefined })
     onSubido()
-    cerrar()
+    if (r.estado === "VERIFICADO") {
+      toast.success(r.mensaje)
+      cerrar()
+      return
+    }
+    // No pasó: la ventana queda abierta con el motivo para poder subir otro.
+    setAviso({ mensaje: r.mensaje, avisos: r.avisos })
   }
 
   return (
@@ -57,6 +65,7 @@ export function SubirCulDialog({ visita, onClose, onSubido }: Props) {
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-4">
+          {aviso && <AvisoCul aviso={aviso} />}
           <div className="space-y-1.5">
             <Label htmlFor="cul-historial">Certificado (PDF)</Label>
             <Input id="cul-historial" type="file" accept="application/pdf,.pdf" onChange={(e) => setArchivo(e.target.files?.[0] ?? null)} />
@@ -69,7 +78,7 @@ export function SubirCulDialog({ visita, onClose, onSubido }: Props) {
           </div>
         </div>
         <DialogFooter>
-          <Button variant="outline" onClick={cerrar} disabled={subiendo}>Cancelar</Button>
+          <Button variant="outline" onClick={cerrar} disabled={subiendo}>{aviso ? "Cerrar" : "Cancelar"}</Button>
           <Button onClick={enviar} disabled={!archivo || !consentimiento || subiendo}>
             {subiendo ? <><Loader2 className="h-4 w-4 mr-2 animate-spin" /> Verificando...</> : "Subir y verificar"}
           </Button>

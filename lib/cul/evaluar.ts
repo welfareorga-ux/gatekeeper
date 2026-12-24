@@ -10,6 +10,9 @@ import type { LecturaCul } from "./leer"
  *     está vigente durante la visita y no registra antecedentes.
  *   - EN_REVISION: cualquier otra cosa. Nunca se rechaza solo: decide una
  *     persona de la administración, que ve el motivo y el PDF.
+ *
+ * Aparte, `noEsCertificado` detecta los archivos que ni siquiera son un CUL (un
+ * PDF equivocado): esos no se reciben y el residente adjunta el correcto.
  */
 
 export type MotivoCul =
@@ -28,6 +31,18 @@ export const TEXTO_MOTIVO: Record<MotivoCul, string> = {
   REGISTRA_ANTECEDENTES: "El certificado registra antecedentes",
   INFORMACION_INCOMPLETA: "Falta algún resultado de antecedentes o pide actualizar información",
 }
+
+/**
+ * El archivo no es un CUL: ni lleva la firma del Ministerio ni se lee como tal.
+ * Se exigen las dos cosas para no bloquear un certificado auténtico si algún día
+ * cambia el formato (firma válida) o la firma (texto válido): esos van a revisión.
+ */
+export function noEsCertificado(motivos: readonly string[]): boolean {
+  return motivos.includes("NO_ES_CUL") && motivos.includes("FIRMA_INVALIDA")
+}
+
+export const MENSAJE_NO_ES_CUL =
+  "Este archivo no es un Certificado Único Laboral. Adjunta el PDF original que el huésped descargó de gob.pe (no sirve una foto ni un escaneo)"
 
 /** Motivos que el residente puede corregir subiendo otro archivo. */
 export const MOTIVOS_CORREGIBLES: readonly MotivoCul[] = ["FIRMA_INVALIDA", "NO_ES_CUL", "DOCUMENTO_NO_COINCIDE", "VENCIDO"]

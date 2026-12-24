@@ -33,10 +33,10 @@ type Visita = {
 
 /** Estado del certificado del huésped tal como lo ve el residente. */
 const CUL_RESIDENTE: Record<string, { texto: string; clase: string }> = {
-  FALTA: { texto: "Falta certificado", clase: "text-amber-600" },
+  FALTA: { texto: "Falta certificado", clase: "text-destructive" },
   VERIFICADO: { texto: "Certificado verificado", clase: "text-emerald-600" },
   APROBADO: { texto: "Certificado aprobado", clase: "text-emerald-600" },
-  EN_REVISION: { texto: "Certificado en revisión", clase: "text-amber-600" },
+  EN_REVISION: { texto: "Certificado en revisión: aún no puede ingresar", clase: "text-destructive" },
   RECHAZADO: { texto: "Ingreso no autorizado", clase: "text-destructive" },
 }
 
@@ -225,12 +225,12 @@ export function HistorialCliente() {
                   <TableCell>
                     <EstadoBadge estado={v.estado} />
                     {v.esHuespedTemporal && (
-                      <p className={`text-xs font-medium mt-1 whitespace-nowrap ${CUL_RESIDENTE[v.verificacionCul?.estado ?? "FALTA"].clase}`}>
+                      <p className={`text-xs font-medium mt-1 max-w-[16rem] ${CUL_RESIDENTE[v.verificacionCul?.estado ?? "FALTA"].clase}`}>
                         {CUL_RESIDENTE[v.verificacionCul?.estado ?? "FALTA"].texto}
                       </p>
                     )}
                     {v.verificacionCul?.avisos?.map((aviso) => (
-                      <p key={aviso} className="text-xs text-muted-foreground mt-0.5 max-w-[16rem]">
+                      <p key={aviso} className={`text-xs mt-0.5 max-w-[16rem] ${v.verificacionCul?.estado === "EN_REVISION" ? "text-destructive" : "text-muted-foreground"}`}>
                         {aviso}.
                       </p>
                     ))}

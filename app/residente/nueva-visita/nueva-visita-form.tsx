@@ -16,10 +16,11 @@ import { Separator } from "@/components/ui/separator"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { NOMBRE_DOCUMENTO, type TipoDocumentoVisitante } from "@/lib/validations/documento"
 import { VisitaQrDialog } from "@/components/visitas/visita-qr-dialog"
+import type { AvisoCulDatos } from "@/components/visitas/aviso-cul"
 import {
   PlusCircle, Trash2, Loader2, Car, User, Calendar, FileText, ShieldCheck
 } from "lucide-react"
-import { subirCul, MAX_MB_CUL } from "@/lib/cul/subir-cliente"
+import { revisarCul, subirCul, MAX_MB_CUL } from "@/lib/cul/subir-cliente"
 
 type VehiculoForm = { placa: string; marca: string; modelo: string; color: string }
 
@@ -31,6 +32,7 @@ export function NuevaVisitaForm({ exigirCul = false }: { exigirCul?: boolean }) 
   const [visitaCreada, setVisitaCreada] = useState<{
     id: string; codigoQR: string; nombreVisitante: string;
     horaInicio: string; horaFin: string; vehiculos: VehiculoForm[]
+    avisoCul?: AvisoCulDatos
   } | null>(null)
 
   // Cargar plantilla si viene desde /plantillas
@@ -141,6 +143,17 @@ export function NuevaVisitaForm({ exigirCul = false }: { exigirCul?: boolean }) 
 
     setLoading(true)
     try {
+      // Antes de crear nada: si el archivo no es un CUL, se corrige aquí mismo.
+      if (parsed.data.esHuespedTemporal && archivoCul) {
+        const error = await revisarCul(archivoCul)
+        if (error) {
+          setErrors({ archivoCul: error })
+          toast.error("No se registró la visita: revisa el certificado")
+          document.getElementById("cul")?.scrollIntoView({ block: "center" })
+          return
+        }
+      }
+
       const res = await fetch("/api/visitas", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -155,11 +168,11 @@ export function NuevaVisitaForm({ exigirCul = false }: { exigirCul?: boolean }) 
 
       const visita = await res.json()
       toast.success("Visita registrada exitosamente")
+      let avisoCul: AvisoCulDatos | undefined
       if (visita.esHuespedTemporal && archivoCul) {
         const r = await subirCul(visita.id, archivoCul)
-        if (!r.ok) toast.warning(`${r.mensaje}. Súbelo desde tu historial.`)
-        else if (r.estado === "VERIFICADO") toast.success(r.mensaje)
-        else toast.info(r.mensaje, { description: r.avisos.join(" · ") || undefined })
+        if (r.ok && r.estado === "VERIFICADO") toast.success(r.mensaje)
+        else avisoCul = { mensaje: r.mensaje, avisos: r.avisos }
       }
       setVisitaCreada({
         id: visita.id,
@@ -168,6 +181,7 @@ export function NuevaVisitaForm({ exigirCul = false }: { exigirCul?: boolean }) 
         horaInicio: visita.horaInicio,
         horaFin: visita.horaFin,
         vehiculos: visita.vehiculos,
+        avisoCul,
       })
     } catch {
       toast.error("Error de conexión")
@@ -421,10 +435,13 @@ export function NuevaVisitaForm({ exigirCul = false }: { exigirCul?: boolean }) 
                       id="cul"
                       type="file"
                       accept="application/pdf,.pdf"
-                      onChange={(e) => setArchivoCul(e.target.files?.[0] ?? null)}
+                      onChange={(e) => {
+                        setArchivoCul(e.target.files?.[0] ?? null)
+                        setErrors(({ archivoCul: _, ...resto }) => resto)
+                      }}
                       className="max-w-sm"
                     />
-                    {errors.archivoCul && <p className="text-xs text-destructive">{errors.archivoCul}</p>}
+                    {errors.archivoCul && <p role="alert" className="text-sm font-medium text-destructive">{errors.archivoCul}.</p>}
                   </div>
                   <div className="flex items-start space-x-2">
                     <Checkbox
@@ -519,6 +536,7 @@ export function NuevaVisitaForm({ exigirCul = false }: { exigirCul?: boolean }) 
             router.push("/residente/historial")
           }}
           visita={visitaCreada}
+          avisoCul={visitaCreada.avisoCul}
         />
       )}
     </>

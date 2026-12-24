@@ -12,6 +12,7 @@ import { Separator } from "@/components/ui/separator"
 import { Share2, CheckCircle2 } from "lucide-react"
 import { formatFechaHora } from "@/lib/utils"
 import { crearImagenPase } from "@/lib/pase-qr"
+import { AvisoCul, type AvisoCulDatos } from "@/components/visitas/aviso-cul"
 
 interface VisitaQrDialogProps {
   open: boolean
@@ -25,10 +26,12 @@ interface VisitaQrDialogProps {
   }
   residenteNombre?: string
   residenteDireccion?: string
+  /** Si el certificado del huésped no pasó, se muestra fijo sobre el QR. */
+  avisoCul?: AvisoCulDatos
 }
 
 export function VisitaQrDialog({
-  open, onClose, visita, residenteNombre, residenteDireccion,
+  open, onClose, visita, residenteNombre, residenteDireccion, avisoCul,
 }: VisitaQrDialogProps) {
   const { codigoQR, nombreVisitante, horaInicio, horaFin } = visita
   const placas = visita.vehiculos.flatMap((v) => (v.placa ? [v.placa] : [])).join(", ")
@@ -95,7 +98,7 @@ export function VisitaQrDialog({
 
   return (
     <Dialog open={open} onOpenChange={(v) => { if (!v) onClose() }}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="sm:max-w-md max-h-[90dvh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <CheckCircle2 className="h-5 w-5 text-green-600" />
@@ -107,6 +110,13 @@ export function VisitaQrDialog({
         </DialogHeader>
 
         <div className="flex flex-col items-center gap-4 py-2">
+          {avisoCul && (
+            <AvisoCul
+              aviso={avisoCul}
+              ayuda="Para subir otro certificado, cierra esta ventana y toca el ícono de la hoja con flecha en tu Historial."
+            />
+          )}
+
           {/* QR Code */}
           <div ref={setContenedorQr} className="bg-white p-4 rounded-xl border">
             <QRCode value={visita.codigoQR} size={180} />

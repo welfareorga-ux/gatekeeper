@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest"
 import { existsSync, readFileSync } from "node:fs"
 import { interpretarTextoCul } from "./leer"
-import { evaluarCul, mismoDocumento, avisosParaResidente } from "./evaluar"
+import { evaluarCul, mismoDocumento, avisosParaResidente, noEsCertificado } from "./evaluar"
 import { verificarFirmaCul, type ResultadoFirma } from "./firma"
 import { normalizarDocumento, errorDocumento, variantesBusqueda, busquedaDocumentoValida } from "../validations/documento"
 import { nuevaVisitaSchema } from "../validations/visita"
@@ -122,6 +122,22 @@ describe("evaluarCul", () => {
 
   it("manda a revisión si pide actualizar información", () => {
     expect(evaluar(textoCul({ judiciales: "Se requiere actualizar esta información" })).motivos).toContain("INFORMACION_INCOMPLETA")
+  })
+})
+
+describe("noEsCertificado", () => {
+  const motivos = (texto: string, firma: ResultadoFirma) =>
+    evaluarCul({ firma, lectura: interpretarTextoCul(texto), documentoVisita: "45678912", vigenteHasta: finVisita, ahora }).motivos
+  const sinFirma: ResultadoFirma = { valida: false, motivo: "x" }
+
+  it("no recibe un PDF cualquiera", () => {
+    expect(noEsCertificado(motivos("Brochure de Gatekeeper", sinFirma))).toBe(true)
+    expect(noEsCertificado(motivos("", sinFirma))).toBe(true)
+  })
+  it("sí recibe un CUL con observaciones: lo revisa la administración", () => {
+    expect(noEsCertificado(motivos(textoCul(), sinFirma))).toBe(false)
+    expect(noEsCertificado(motivos("formato nuevo", firmaOk))).toBe(false)
+    expect(noEsCertificado(motivos(textoCul({ penales: "Registra antecedentes." }), firmaOk))).toBe(false)
   })
 })
 

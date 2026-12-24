@@ -1,3 +1,18 @@
+/** Comprueba que el archivo sea un CUL antes de registrar la visita. Devuelve el error, o null si sirve. */
+export async function revisarCul(archivo: File): Promise<string | null> {
+  const form = new FormData()
+  form.append("cul", archivo)
+  form.append("consentimiento", "true")
+  try {
+    const res = await fetch("/api/visitas/revisar-cul", { method: "POST", body: form })
+    if (res.ok) return null
+    const data = await res.json().catch(() => ({}))
+    return data.error ?? "No se pudo revisar el certificado. Inténtalo de nuevo"
+  } catch {
+    return "Error de conexión al revisar el certificado. Inténtalo de nuevo"
+  }
+}
+
 /** Sube el CUL de una visita desde el navegador y devuelve un mensaje para el residente. */
 export async function subirCul(visitaId: string, archivo: File): Promise<{ ok: boolean; estado?: string; mensaje: string; avisos: string[] }> {
   const form = new FormData()

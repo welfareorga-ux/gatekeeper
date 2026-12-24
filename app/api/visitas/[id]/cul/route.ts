@@ -5,8 +5,8 @@ import { authOptions } from "@/lib/auth"
 import { withTenant } from "@/lib/tenant"
 import { checkRateLimit } from "@/lib/rate-limit"
 import { EstadoVisita } from "@prisma/client"
-import { evaluarPdfCul, guardarVerificacion, MAX_BYTES_CUL } from "@/lib/cul/procesar"
-import { avisosParaResidente } from "@/lib/cul/evaluar"
+import { evaluarPdfCul, guardarVerificacion, leerPdfSubido } from "@/lib/cul/procesar"
+import { avisosParaResidente, noEsCertificado, MENSAJE_NO_ES_CUL } from "@/lib/cul/evaluar"
 import { enviarEmailCulEnRevision } from "@/lib/email"
 
 // unpdf y node:crypto necesitan el runtime de Node, no el Edge.
@@ -29,22 +29,9 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
   const { allowed } = await checkRateLimit(`cul:${session.user.id}`, 10, 10 * 60_000)
   if (!allowed) return NextResponse.json({ error: "Demasiados intentos. Espera unos minutos." }, { status: 429 })
 
-  let form: FormData
-  try {
-    form = await req.formData()
-  } catch {
-    return NextResponse.json({ error: "Formulario inválido" }, { status: 400 })
-  }
-  if (form.get("consentimiento") !== "true") {
-    return NextResponse.json({ error: "Falta el consentimiento del huésped" }, { status: 422 })
-  }
-  const archivo = form.get("cul")
-  if (!(archivo instanceof File)) return NextResponse.json({ error: "Adjunta el PDF del certificado" }, { status: 422 })
-  if (archivo.size > MAX_BYTES_CUL) return NextResponse.json({ error: "El archivo pesa más de 2 MB" }, { status: 413 })
-  const pdf = Buffer.from(await archivo.arrayBuffer())
-  if (pdf.subarray(0, 5).toString("latin1") !== "%PDF-") {
-    return NextResponse.json({ error: "El archivo no es un PDF" }, { status: 422 })
-  }
+  const subido = await leerPdfSubido(req)
+  if ("error" in subido) return NextResponse.json({ error: subido.error }, { status: subido.status })
+  const { pdf } = subido
 
   // 1. La visita: debe ser propia (o admin), pendiente y de huésped temporal.
   const visita = await withTenant(condominioId, (tx) =>
@@ -80,6 +67,9 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
 
   // 2. Verificación (fuera de la transacción: leer el PDF toma un momento).
   const resultado = await evaluarPdfCul(pdf, visita.dniVisitante, visita.horaFin, visita.tipoDocumentoVisitante)
+
+  // Un archivo que no es un CUL no se recibe: no hay nada que revisar.
+  if (noEsCertificado(resultado.motivos)) return NextResponse.json({ error: MENSAJE_NO_ES_CUL }, { status: 422 })
 
   // 3. Guardar y dejar constancia.
   const admins = await withTenant(condominioId, async (tx) => {

@@ -6,6 +6,23 @@ import { evaluarCul, type ResultadoEvaluacion } from "./evaluar"
 /** Tamaño máximo del PDF. Un CUL real pesa unos 240 KB. */
 export const MAX_BYTES_CUL = 2 * 1024 * 1024
 
+/** Saca el PDF del campo `cul` del formulario, o el error para responder. */
+export async function leerPdfSubido(req: Request): Promise<{ pdf: Buffer } | { error: string; status: number }> {
+  let form: FormData
+  try {
+    form = await req.formData()
+  } catch {
+    return { error: "Formulario inválido", status: 400 }
+  }
+  if (form.get("consentimiento") !== "true") return { error: "Falta el consentimiento del huésped", status: 422 }
+  const archivo = form.get("cul")
+  if (!(archivo instanceof File)) return { error: "Adjunta el PDF del certificado", status: 422 }
+  if (archivo.size > MAX_BYTES_CUL) return { error: "El archivo pesa más de 2 MB", status: 413 }
+  const pdf = Buffer.from(await archivo.arrayBuffer())
+  if (pdf.subarray(0, 5).toString("latin1") !== "%PDF-") return { error: "El archivo no es un PDF", status: 422 }
+  return { pdf }
+}
+
 export async function evaluarPdfCul(
   pdf: Buffer,
   documentoVisita: string,

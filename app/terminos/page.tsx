@@ -22,7 +22,7 @@ export default function TerminosPage() {
       <main className="container max-w-4xl mx-auto px-4 py-12 space-y-8">
         <div className="space-y-2">
           <h1 className="text-3xl font-bold">Términos y Condiciones</h1>
-          <p className="text-muted-foreground text-sm">Última actualización: 22 de diciembre de 2026</p>
+          <p className="text-muted-foreground text-sm">Última actualización: 24 de diciembre de 2026</p>
         </div>
 
         <div className="prose prose-neutral dark:prose-invert max-w-none space-y-8 text-sm leading-relaxed">
@@ -183,8 +183,9 @@ export default function TerminosPage() {
               <li>
                 <strong>Verificación técnica, no decisión.</strong> La plataforma comprueba la firma
                 digital del certificado, que el documento coincida con el de la visita, su vigencia y lo
-                que el propio certificado declara. No consulta otras fuentes. Cuando algo no se puede
-                verificar, la visita pasa a revisión de la administración: Gatekeeper nunca niega por sí
+                que el propio certificado declara. No consulta otras fuentes. Si el archivo no es un
+                Certificado Único Laboral, no se recibe y se pide adjuntar el original. Cuando el
+                certificado tiene alguna observación, la visita pasa a revisión de la administración: Gatekeeper nunca niega por sí
                 misma el ingreso de una persona. La decisión final es siempre de la organización.
               </li>
               <li>
