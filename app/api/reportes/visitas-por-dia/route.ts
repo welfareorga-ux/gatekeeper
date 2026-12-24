@@ -1,3 +1,4 @@
+import { diaLima, inicioDiaLima } from "@/lib/fecha-lima"
 import { getServerSession } from "next-auth"
 import { authOptions } from "@/lib/auth"
 import { withTenant } from "@/lib/tenant"
@@ -16,9 +17,7 @@ export async function GET(req: Request) {
   const { searchParams } = new URL(req.url)
   const dias = Math.min(90, Math.max(7, parseInt(searchParams.get("dias") ?? "30")))
 
-  const fechaDesde = new Date()
-  fechaDesde.setDate(fechaDesde.getDate() - (dias - 1))
-  fechaDesde.setHours(0, 0, 0, 0)
+  const fechaDesde = inicioDiaLima(new Date(), -(dias - 1))
 
   const visitas = await withTenant(condominioId, (tx) => tx.visita.findMany({
     where: { createdAt: { gte: fechaDesde } },
@@ -28,18 +27,10 @@ export async function GET(req: Request) {
   const buckets: { fecha: string; total: number; ingresados: number; cancelados: number }[] = []
 
   for (let i = 0; i < dias; i++) {
-    const d = new Date(fechaDesde)
-    d.setDate(d.getDate() + i)
-    const dStr = d.toLocaleDateString("es-PE", { day: "2-digit", month: "2-digit" })
+    const dia = diaLima(inicioDiaLima(fechaDesde, i))
+    const dStr = `${dia.slice(8, 10)}/${dia.slice(5, 7)}`
 
-    const del_dia = visitas.filter((v) => {
-      const vd = new Date(v.createdAt)
-      return (
-        vd.getFullYear() === d.getFullYear() &&
-        vd.getMonth() === d.getMonth() &&
-        vd.getDate() === d.getDate()
-      )
-    })
+    const del_dia = visitas.filter((v) => diaLima(v.createdAt) === dia)
 
     buckets.push({
       fecha: dStr,

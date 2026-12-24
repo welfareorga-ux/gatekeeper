@@ -1,3 +1,4 @@
+import { finDiaLima, instanteLima } from "@/lib/fecha-lima"
 import { getServerSession } from "next-auth"
 import { authOptions } from "@/lib/auth"
 import { withTenant } from "@/lib/tenant"
@@ -26,8 +27,8 @@ export async function GET(req: Request) {
     ...((desde || hasta)
       ? {
           timestamp: {
-            ...(desde ? { gte: new Date(desde) } : {}),
-            ...(hasta ? { lte: new Date(hasta + "T23:59:59") } : {}),
+            ...(desde ? { gte: instanteLima(desde) } : {}),
+            ...(hasta ? { lte: finDiaLima(hasta) } : {}),
           },
         }
       : {}),

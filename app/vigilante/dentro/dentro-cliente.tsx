@@ -1,5 +1,6 @@
 "use client"
 
+import { horaLima } from "@/lib/fecha-lima"
 import { useState, useEffect, useCallback } from "react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
@@ -172,9 +173,7 @@ export function DentroCliente() {
                       <Clock className="h-3.5 w-3.5" />
                       <span className="font-bold">{tiempoTranscurrido(r.fechaHoraIngreso)}</span>
                       <span className="text-muted-foreground text-xs">
-                        (ingresó {new Date(r.fechaHoraIngreso).toLocaleTimeString("es-PE", {
-                          hour: "2-digit", minute: "2-digit", hour12: false
-                        })})
+                        (ingresó {horaLima(r.fechaHoraIngreso)})
                       </span>
                     </div>
                   </div>

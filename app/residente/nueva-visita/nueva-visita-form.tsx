@@ -1,5 +1,6 @@
 "use client"
 
+import { diaLima } from "@/lib/fecha-lima"
 import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
 import { toast } from "sonner"
@@ -58,10 +59,7 @@ export function NuevaVisitaForm({ exigirCul = false }: { exigirCul?: boolean }) 
   const [dniVisitante, setDniVisitante] = useState("")
   const [tipoDocumento, setTipoDocumento] = useState<TipoDocumentoVisitante>("DNI")
   const [motivoVisita, setMotivoVisita] = useState("")
-  const [fechaProgramada, setFechaProgramada] = useState(() => {
-    const d = new Date()
-    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`
-  })
+  const [fechaProgramada, setFechaProgramada] = useState(() => diaLima())
   const [horaInicio, setHoraInicio] = useState("09:00")
   const [horaFin, setHoraFin] = useState("11:00")
   const [vehiculos, setVehiculos] = useState<VehiculoForm[]>([])
@@ -252,7 +250,7 @@ export function NuevaVisitaForm({ exigirCul = false }: { exigirCul?: boolean }) 
                 id="fecha"
                 type="date"
                 value={fechaProgramada}
-                min={new Date().toISOString().split("T")[0]}
+                min={diaLima()}
                 onChange={(e) => setFechaProgramada(e.target.value)}
               />
               {errors.fechaProgramada && <p className="text-xs text-destructive">{errors.fechaProgramada}</p>}

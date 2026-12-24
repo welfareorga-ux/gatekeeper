@@ -1,3 +1,5 @@
+import { ZONA_LIMA, diaLima, finDiaLima, horaLima, inicioDiaLima } from "@/lib/fecha-lima"
+import { inicioMesLima } from "@/lib/limites-plan"
 import { getServerSession } from "next-auth"
 import { redirect } from "next/navigation"
 import { authOptions } from "@/lib/auth"
@@ -17,8 +19,8 @@ export const metadata = { title: "Dashboard — Gatekeeper" }
 export default async function DashboardPage() {
   const session = await getServerSession(authOptions)!
   const hoy = new Date()
-  const inicioDia = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate(), 0, 0, 0)
-  const finDia = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate(), 23, 59, 59)
+  const inicioDia = inicioDiaLima(hoy)
+  const finDia = finDiaLima(diaLima(hoy))
   const condominioId = session?.user.condominioId
   if (!condominioId) redirect("/login")
   const residenteId = session!.user.id
@@ -43,7 +45,7 @@ export default async function DashboardPage() {
       where: {
         residenteId,
         createdAt: {
-          gte: new Date(hoy.getFullYear(), hoy.getMonth(), 1),
+          gte: inicioMesLima(hoy),
         },
       },
     }),
@@ -71,7 +73,7 @@ export default async function DashboardPage() {
         <div>
           <h1 className="text-2xl font-bold">Buenos días, {session!.user.nombre.split(" ")[0]}</h1>
           <p className="text-muted-foreground text-sm mt-1">
-            {hoy.toLocaleDateString("es-PE", { weekday: "long", day: "numeric", month: "long" })}
+            {hoy.toLocaleDateString("es-PE", { timeZone: ZONA_LIMA, weekday: "long", day: "numeric", month: "long" })}
           </p>
         </div>
         <Button asChild>
@@ -101,7 +103,7 @@ export default async function DashboardPage() {
                   <span className="font-medium">{v.nombreVisitante}</span>
                   {ingreso && (
                     <span className="text-emerald-700 dark:text-emerald-400 text-xs">
-                      llegó a las {new Date(ingreso).toLocaleTimeString("es-PE", { hour: "2-digit", minute: "2-digit", hour12: false })}
+                      llegó a las {horaLima(ingreso)}
                     </span>
                   )}
                   <span className="text-muted-foreground text-xs">· aún dentro</span>

@@ -1,5 +1,6 @@
 "use client"
 
+import { horaLima } from "@/lib/fecha-lima"
 import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
 import { toast } from "sonner"
@@ -156,7 +157,7 @@ export function TurnoCliente({ turnoActivo: turnoInicial, ultimosTurnos }: Props
                     <p className="text-sm font-medium">{formatFechaHora(t.inicio)}</p>
                     {t.fin && (
                       <p className="text-xs text-muted-foreground">
-                        Finalizó: {new Date(t.fin).toLocaleTimeString("es-PE", { hour: "2-digit", minute: "2-digit", hour12: false })}
+                        Finalizó: {horaLima(t.fin)}
                       </p>
                     )}
                   </div>

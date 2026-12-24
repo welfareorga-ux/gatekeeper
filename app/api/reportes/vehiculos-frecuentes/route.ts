@@ -1,3 +1,4 @@
+import { inicioDiaLima } from "@/lib/fecha-lima"
 import { getServerSession } from "next-auth"
 import { authOptions } from "@/lib/auth"
 import { withTenant } from "@/lib/tenant"
@@ -16,9 +17,7 @@ export async function GET(req: Request) {
   const { searchParams } = new URL(req.url)
   const dias = Math.min(90, Math.max(7, parseInt(searchParams.get("dias") ?? "30")))
 
-  const fechaDesde = new Date()
-  fechaDesde.setDate(fechaDesde.getDate() - (dias - 1))
-  fechaDesde.setHours(0, 0, 0, 0)
+  const fechaDesde = inicioDiaLima(new Date(), -(dias - 1))
 
   const vehiculos = await withTenant(condominioId, (tx) => tx.vehiculo.findMany({
     where: { visita: { condominioId, createdAt: { gte: fechaDesde } } },

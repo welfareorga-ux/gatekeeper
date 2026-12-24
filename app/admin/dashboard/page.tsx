@@ -1,3 +1,4 @@
+import { inicioDiaLima } from "@/lib/fecha-lima"
 import { getServerSession } from "next-auth"
 import { redirect } from "next/navigation"
 import { authOptions } from "@/lib/auth"
@@ -26,8 +27,7 @@ export default async function AdminDashboardPage() {
   const session = await getServerSession(authOptions)
   const condominioId = session?.user.condominioId
   if (!condominioId) redirect("/no-autorizado")
-  const hoy = new Date()
-  hoy.setHours(0, 0, 0, 0)
+  const hoy = inicioDiaLima()
 
   const [
     totalResidentes,

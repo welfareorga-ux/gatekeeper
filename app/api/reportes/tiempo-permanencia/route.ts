@@ -1,3 +1,4 @@
+import { diaLima, inicioDiaLima } from "@/lib/fecha-lima"
 import { getServerSession } from "next-auth"
 import { authOptions } from "@/lib/auth"
 import { withTenant } from "@/lib/tenant"
@@ -16,9 +17,7 @@ export async function GET(req: Request) {
   const { searchParams } = new URL(req.url)
   const dias = Math.min(90, Math.max(7, parseInt(searchParams.get("dias") ?? "30")))
 
-  const fechaDesde = new Date()
-  fechaDesde.setDate(fechaDesde.getDate() - (dias - 1))
-  fechaDesde.setHours(0, 0, 0, 0)
+  const fechaDesde = inicioDiaLima(new Date(), -(dias - 1))
 
   const registros = await withTenant(condominioId, (tx) => tx.registroIngreso.findMany({
     where: {
@@ -32,18 +31,10 @@ export async function GET(req: Request) {
   const buckets: { fecha: string; promedio: number; cantidad: number }[] = []
 
   for (let i = 0; i < dias; i++) {
-    const d = new Date(fechaDesde)
-    d.setDate(d.getDate() + i)
-    const dStr = d.toLocaleDateString("es-PE", { day: "2-digit", month: "2-digit" })
+    const dia = diaLima(inicioDiaLima(fechaDesde, i))
+    const dStr = `${dia.slice(8, 10)}/${dia.slice(5, 7)}`
 
-    const del_dia = registros.filter((r) => {
-      const rd = new Date(r.fechaHoraIngreso)
-      return (
-        rd.getFullYear() === d.getFullYear() &&
-        rd.getMonth() === d.getMonth() &&
-        rd.getDate() === d.getDate()
-      )
-    })
+    const del_dia = registros.filter((r) => diaLima(r.fechaHoraIngreso) === dia)
 
     const promedio =
       del_dia.length === 0

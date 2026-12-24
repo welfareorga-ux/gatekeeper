@@ -1,5 +1,6 @@
 "use client"
 
+import { horaLima } from "@/lib/fecha-lima"
 import { useState } from "react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
@@ -177,9 +178,9 @@ export function VisitaCardGrande({ visita, onAccionCompletada }: Props) {
             <Clock className="h-4 w-4 text-muted-foreground" />
             <span className="text-muted-foreground">Horario:</span>
             <span className="font-medium">
-              {new Date(visita.horaInicio).toLocaleTimeString("es-PE", { hour: "2-digit", minute: "2-digit", hour12: false })}
+              {horaLima(visita.horaInicio)}
               {" – "}
-              {new Date(visita.horaFin).toLocaleTimeString("es-PE", { hour: "2-digit", minute: "2-digit", hour12: false })}
+              {horaLima(visita.horaFin)}
             </span>
           </div>
           {esIngresado && visita.registros[0] && (
@@ -187,9 +188,7 @@ export function VisitaCardGrande({ visita, onAccionCompletada }: Props) {
               <LogIn className="h-4 w-4 text-orange-400" />
               <span className="text-muted-foreground">Ingresó:</span>
               <span className="font-medium text-orange-400">
-                {new Date(visita.registros[0].fechaHoraIngreso).toLocaleTimeString("es-PE", {
-                  hour: "2-digit", minute: "2-digit", hour12: false,
-                })}
+                {horaLima(visita.registros[0].fechaHoraIngreso)}
               </span>
             </div>
           )}

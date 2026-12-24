@@ -1,3 +1,4 @@
+import { finDiaLima, instanteLima } from "@/lib/fecha-lima"
 import { culActivo } from "@/lib/cul/porteria"
 import { NextRequest, NextResponse } from "next/server"
 import { getServerSession } from "next-auth"
@@ -29,7 +30,7 @@ export async function GET(req: NextRequest) {
   const where = {
     ...residenteFilter,
     ...(estado ? { estado } : {}),
-    ...(fechaDesde || fechaHasta ? { fechaProgramada: { ...(fechaDesde ? { gte: new Date(fechaDesde) } : {}), ...(fechaHasta ? { lte: new Date(fechaHasta + "T23:59:59") } : {}) } } : {}),
+    ...(fechaDesde || fechaHasta ? { fechaProgramada: { ...(fechaDesde ? { gte: instanteLima(fechaDesde) } : {}), ...(fechaHasta ? { lte: finDiaLima(fechaHasta) } : {}) } } : {}),
     ...(placa ? { vehiculos: { some: { placa: { contains: placa.toUpperCase(), mode: "insensitive" as const } } } } : {}),
   }
 
@@ -89,12 +90,9 @@ export async function POST(req: NextRequest) {
   const { nombreVisitante, motivoVisita, fechaProgramada, horaInicio, horaFin, vehiculos, esRecurrente, esHuespedTemporal, guardarComoPlantilla, nombreAlias, tipoDocumentoVisitante } = parsed.data
   const dniVisitante = normalizarDocumento(tipoDocumentoVisitante, parsed.data.dniVisitante)
 
-  const [aniof, mesf, diaf] = fechaProgramada.split("-").map(Number)
-  const [hiH, hiM] = horaInicio.split(":").map(Number)
-  const [hfH, hfM] = horaFin.split(":").map(Number)
-  const fechaBase = new Date(aniof, mesf - 1, diaf)
-  const fechaInicioFull = new Date(aniof, mesf - 1, diaf, hiH, hiM)
-  const fechaFinFull = new Date(aniof, mesf - 1, diaf, hfH, hfM)
+  const fechaBase = instanteLima(fechaProgramada)
+  const fechaInicioFull = instanteLima(fechaProgramada, horaInicio)
+  const fechaFinFull = instanteLima(fechaProgramada, horaFin)
 
   const visita = await withTenant(condominioId, async (tx) => {
     const condominio = await tx.condominio.findUnique({ where: { id: condominioId }, select: { plan: true, exigirCul: true } })

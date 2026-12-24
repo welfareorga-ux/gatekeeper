@@ -1,5 +1,6 @@
 "use client"
 
+import { horaLima } from "@/lib/fecha-lima"
 import { useState, useEffect, useCallback } from "react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
@@ -41,7 +42,7 @@ const CUL_RESIDENTE: Record<string, { texto: string; clase: string }> = {
 
 /** "15:42" a partir de una fecha ISO. */
 function soloHora(iso: string) {
-  return new Date(iso).toLocaleTimeString("es-PE", { hour: "2-digit", minute: "2-digit", hour12: false })
+  return horaLima(iso)
 }
 
 const ESTADOS: Array<{ value: string; label: string }> = [
@@ -217,7 +218,7 @@ export function HistorialCliente() {
                   <TableCell className="text-sm whitespace-nowrap">
                     <p>{formatFechaHora(v.horaInicio)}</p>
                     <p className="text-xs text-muted-foreground">
-                      Hasta {new Date(v.horaFin).toLocaleTimeString("es-PE", { hour: "2-digit", minute: "2-digit", hour12: false })}
+                      Hasta {horaLima(v.horaFin)}
                     </p>
                   </TableCell>
 
