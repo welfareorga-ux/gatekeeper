@@ -1,5 +1,7 @@
 "use client"
 
+import { useEffect, useState } from "react"
+import { toast } from "sonner"
 import QRCode from "react-qr-code"
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter,
@@ -9,6 +11,7 @@ import { Badge } from "@/components/ui/badge"
 import { Separator } from "@/components/ui/separator"
 import { Share2, CheckCircle2 } from "lucide-react"
 import { formatFechaHora } from "@/lib/utils"
+import { crearImagenPase } from "@/lib/pase-qr"
 
 interface VisitaQrDialogProps {
   open: boolean
@@ -18,7 +21,7 @@ interface VisitaQrDialogProps {
     nombreVisitante: string
     horaInicio: string
     horaFin: string
-    vehiculos: Array<{ placa: string; marca?: string; color?: string }>
+    vehiculos: Array<{ placa: string | null; marca?: string; color?: string }>
   }
   residenteNombre?: string
   residenteDireccion?: string
@@ -27,8 +30,28 @@ interface VisitaQrDialogProps {
 export function VisitaQrDialog({
   open, onClose, visita, residenteNombre, residenteDireccion,
 }: VisitaQrDialogProps) {
-  function compartirWhatsApp() {
-    const placas = visita.vehiculos.map((v) => v.placa).join(", ")
+  const { codigoQR, nombreVisitante, horaInicio, horaFin } = visita
+  const placas = visita.vehiculos.flatMap((v) => (v.placa ? [v.placa] : [])).join(", ")
+  const [contenedorQr, setContenedorQr] = useState<HTMLDivElement | null>(null)
+  const [imagen, setImagen] = useState<File | null>(null)
+
+  // La imagen se prepara al abrir y no al pulsar: el celular solo deja abrir el
+  // menú de compartir justo después del toque, y dibujarla ahí llegaría tarde.
+  useEffect(() => {
+    const svg = contenedorQr?.querySelector("svg")
+    if (!svg) return
+    let vigente = true
+    setImagen(null)
+    crearImagenPase(svg, {
+      codigoQR, nombreVisitante, horaInicio, horaFin, residenteDireccion,
+      placas: placas ? placas.split(", ") : [],
+    })
+      .then((f) => { if (vigente) setImagen(f) })
+      .catch((e) => console.error("[pase-qr]", e))
+    return () => { vigente = false }
+  }, [contenedorQr, codigoQR, nombreVisitante, horaInicio, horaFin, placas, residenteDireccion])
+
+  async function compartirWhatsApp() {
     const texto = [
       "🏠 *Visita autorizada — Gatekeeper*",
       "",
@@ -36,7 +59,7 @@ export function VisitaQrDialog({
       ...(residenteDireccion ? [`📍 Dirección: ${residenteDireccion}`] : []),
       "",
       `🙋 Visitante: ${visita.nombreVisitante}`,
-      `🚗 Vehículo(s): ${placas}`,
+      ...(placas ? [`🚗 Vehículo(s): ${placas}`] : []),
       `🕐 Ingreso: ${formatFechaHora(visita.horaInicio)}`,
       `🕐 Salida est.: ${formatFechaHora(visita.horaFin)}`,
       "",
@@ -45,6 +68,27 @@ export function VisitaQrDialog({
       "_Presenta este mensaje o código QR al vigilante de portería._",
     ].join("\n")
 
+    // Celular: menú de compartir con la imagen del QR y el texto.
+    if (imagen && navigator.canShare?.({ files: [imagen] })) {
+      try {
+        await navigator.share({ files: [imagen], text: texto })
+        return
+      } catch (e) {
+        // El usuario cerró el menú: no hay nada que hacer.
+        if (e instanceof DOMException && e.name === "AbortError") return
+      }
+    }
+
+    // Computadora o navegador sin esa función: se descarga la imagen y se abre
+    // WhatsApp con el texto, porque un enlace wa.me no admite adjuntos.
+    if (imagen) {
+      const enlace = document.createElement("a")
+      enlace.href = URL.createObjectURL(imagen)
+      enlace.download = imagen.name
+      enlace.click()
+      setTimeout(() => URL.revokeObjectURL(enlace.href), 10_000)
+      toast.info("Descargamos la imagen del QR. Adjúntala en el chat de WhatsApp.")
+    }
     const url = `https://wa.me/?text=${encodeURIComponent(texto)}`
     window.open(url, "_blank", "noopener,noreferrer")
   }
@@ -64,7 +108,7 @@ export function VisitaQrDialog({
 
         <div className="flex flex-col items-center gap-4 py-2">
           {/* QR Code */}
-          <div className="bg-white p-4 rounded-xl border">
+          <div ref={setContenedorQr} className="bg-white p-4 rounded-xl border">
             <QRCode value={visita.codigoQR} size={180} />
           </div>
 
@@ -87,16 +131,16 @@ export function VisitaQrDialog({
               <span className="text-muted-foreground">Salida est.:</span>
               <span>{formatFechaHora(visita.horaFin)}</span>
             </div>
-            <div className="flex justify-between items-center">
+            {placas && <div className="flex justify-between items-center">
               <span className="text-muted-foreground">Vehículo(s):</span>
               <div className="flex gap-1 flex-wrap justify-end">
-                {visita.vehiculos.map((v) => (
-                  <Badge key={v.placa} variant="outline" className="font-mono text-xs">
-                    {v.placa}
+                {placas.split(", ").map((placa) => (
+                  <Badge key={placa} variant="outline" className="font-mono text-xs">
+                    {placa}
                   </Badge>
                 ))}
               </div>
-            </div>
+            </div>}
           </div>
         </div>
 

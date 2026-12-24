@@ -11,7 +11,7 @@ import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
-import { Car, MapPin, Clock, LogOut, RefreshCw, Users } from "lucide-react"
+import { MapPin, Clock, LogOut, RefreshCw, User, Users } from "lucide-react"
 
 type RegistroDentro = {
   id: string
@@ -48,7 +48,7 @@ export function DentroCliente() {
       setRegistros(await res.json())
       setUltimaActualizacion(new Date())
     } catch {
-      toast.error("Error al cargar vehículos dentro")
+      toast.error("Error al cargar quiénes están dentro")
     } finally {
       setLoading(false)
     }
@@ -120,9 +120,9 @@ export function DentroCliente() {
 
       {registros.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-16 text-center">
-          <Car className="h-12 w-12 text-muted-foreground/30 mb-3" />
-          <p className="font-medium">No hay vehículos dentro</p>
-          <p className="text-sm text-muted-foreground mt-1">El condominio está vacío</p>
+          <Users className="h-12 w-12 text-muted-foreground/30 mb-3" />
+          <p className="font-medium">No hay visitantes dentro</p>
+          <p className="text-sm text-muted-foreground mt-1">Aquí aparecen las personas y vehículos que ya ingresaron</p>
         </div>
       ) : (
         <div className="space-y-3">
@@ -160,7 +160,7 @@ export function DentroCliente() {
                       </div>
                     </div>
                     <div className="flex items-start gap-1.5">
-                      <Car className="h-4 w-4 text-muted-foreground mt-0.5 shrink-0" />
+                      <User className="h-4 w-4 text-muted-foreground mt-0.5 shrink-0" />
                       <div>
                         <p className="font-medium">{r.visita.nombreVisitante}</p>
                         <p className="text-muted-foreground text-xs truncate max-w-40">{r.visita.motivoVisita}</p>
@@ -201,7 +201,7 @@ export function DentroCliente() {
           <AlertDialogHeader>
             <AlertDialogTitle>¿Registrar salida?</AlertDialogTitle>
             <AlertDialogDescription>
-              El vehículo quedará registrado como SALIDO y no podrá volver a ingresar con esta visita.
+              La visita quedará como SALIDA. Para volver a entrar, el residente deberá registrar otra.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
