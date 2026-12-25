@@ -60,8 +60,9 @@ const nextConfig = {
               "style-src 'self' 'unsafe-inline' https://checkout.culqi.com",
               `img-src 'self' data: blob: https://checkout.culqi.com${ADS_IMG}`,
               "font-src 'self' https://checkout.culqi.com",
-              `connect-src 'self' https://api.culqi.com https://checkout.culqi.com https://*.sentry.io${ADS}`,
-              `frame-src https://checkout.culqi.com${ADS}`,
+              `connect-src 'self' https://api.culqi.com https://secure.culqi.com https://checkout.culqi.com https://*.sentry.io${ADS}`,
+              // El script v4 de Culqi abre el formulario de pago en checkoutview.
+              `frame-src https://checkout.culqi.com https://checkoutview.culqi.com${ADS}`,
               "frame-ancestors 'none'",
             ].join("; "),
           },
