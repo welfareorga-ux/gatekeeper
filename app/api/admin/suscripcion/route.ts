@@ -4,7 +4,7 @@ import { authOptions } from "@/lib/auth"
 import { prisma } from "@/lib/prisma"
 import { withTenant } from "@/lib/tenant"
 import { z } from "zod"
-import { diasRestantesMesLima, finDeMesLimaTexto, saldoExtraVigente, visitasUsadasEsteMes } from "@/lib/limites-plan"
+import { fechaLimaTexto, saldoExtraVigente, vencimientoPaquete, visitasUsadasEsteMes } from "@/lib/limites-plan"
 import { resolverPlanCulqi } from "@/lib/culqi-planes"
 import { CLAVES_PERIODO, periodoPorMonto, type PeriodoPro } from "@/lib/periodos-pro"
 
@@ -63,10 +63,8 @@ export async function GET() {
   return NextResponse.json({
     ...resto,
     visitasUsadas: visitasUsadasEsteMes({ visitasMes, visitasMesInicio }),
-    // Solo el saldo comprado este mes: el de meses anteriores ya venció.
     visitasExtra: saldoExtraVigente({ visitasExtra, visitasExtraInicio }),
-    finDeMes: finDeMesLimaTexto(),
-    diasRestantesMes: diasRestantesMesLima(),
+    extraVence: visitasExtraInicio && fechaLimaTexto(vencimientoPaquete(visitasExtraInicio)),
     currentPeriodEnd,
     periodo,
   })

@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest"
 import {
-  corteConservarEmpresas, diasRestantesMesLima, fechaCorteHistorial, fechaLimaTexto, finGraciaCobro, finDeMesLimaTexto, inicioMesLima, limiteUsuarios,
-  saldoExtraVigente, visitasUsadasEsteMes, LIMITES_GRATIS,
+  corteConservarEmpresas, fechaCorteHistorial, fechaLimaTexto, finGraciaCobro, inicioMesLima, limiteUsuarios,
+  filtroPaqueteVigente, saldoExtraVigente, vencimientoPaquete, visitasUsadasEsteMes, LIMITES_GRATIS,
 } from "./limites-plan"
 
 describe("inicioMesLima", () => {
@@ -63,33 +63,43 @@ describe("visitasUsadasEsteMes", () => {
 })
 
 describe("paquete de visitas extra", () => {
-  const ahora = new Date("2026-09-14T15:00:00Z")
-  const inicioSep = new Date("2026-09-01T05:00:00Z")
+  // 24 dic 2026, 15:00 en Lima: sirve hasta terminar el 13 de enero.
+  const compra = new Date("2026-12-24T20:00:00Z")
+  const saldo = (inicio: Date | null, ahora: string) =>
+    saldoExtraVigente({ visitasExtra: 20, visitasExtraInicio: inicio }, new Date(ahora))
 
-  it("el saldo comprado este mes se puede usar", () => {
-    expect(saldoExtraVigente({ visitasExtra: 20, visitasExtraInicio: inicioSep }, ahora)).toBe(20)
+  it("dura 20 días desde la compra aunque cambie el mes", () => {
+    expect(fechaLimaTexto(vencimientoPaquete(compra))).toBe("13 de enero")
+    expect(saldo(compra, "2026-12-24T20:00:01Z")).toBe(20)
+    expect(saldo(compra, "2027-01-14T04:59:59Z")).toBe(20)
+    expect(saldo(compra, "2027-01-14T05:00:00Z")).toBe(0)
   })
 
-  it("el saldo de un mes anterior ya venció", () => {
-    expect(saldoExtraVigente({ visitasExtra: 20, visitasExtraInicio: new Date("2026-08-01T05:00:00Z") }, ahora)).toBe(0)
+  it("cuenta el día de Lima en compras de noche", () => {
+    // 24 dic 22:00 en Lima = 25 dic 03:00 UTC
+    expect(fechaLimaTexto(vencimientoPaquete(new Date("2026-12-25T03:00:00Z")))).toBe("13 de enero")
   })
 
   it("sin compra no hay saldo", () => {
-    expect(saldoExtraVigente({ visitasExtra: 0, visitasExtraInicio: null }, ahora)).toBe(0)
+    expect(saldo(null, "2026-12-24T20:00:00Z")).toBe(0)
   })
 
-  it("vence a medianoche de Lima del último día", () => {
-    // 30 sep 23:00 en Lima = 1 oct 04:00 UTC: todavía septiembre
-    expect(saldoExtraVigente({ visitasExtra: 5, visitasExtraInicio: inicioSep }, new Date("2026-10-01T04:00:00Z"))).toBe(5)
-    expect(saldoExtraVigente({ visitasExtra: 5, visitasExtraInicio: inicioSep }, new Date("2026-10-01T05:00:00Z"))).toBe(0)
+  it("un paquete vendido con la regla anterior vence a fin de mes", () => {
+    const antiguo = new Date("2026-12-01T05:00:00Z")
+    expect(fechaLimaTexto(vencimientoPaquete(antiguo))).toBe("31 de diciembre")
+    expect(saldo(antiguo, "2027-01-01T04:59:59Z")).toBe(20)
+    expect(saldo(antiguo, "2027-01-01T05:00:00Z")).toBe(0)
   })
 
-  it("texto y días hasta fin de mes", () => {
-    // es-PE escribe "setiembre", la forma usada en Perú.
-    expect(finDeMesLimaTexto(ahora)).toBe("30 de setiembre")
-    expect(finDeMesLimaTexto(new Date("2027-02-10T15:00:00Z"))).toBe("28 de febrero")
-    expect(diasRestantesMesLima(new Date("2026-09-30T15:00:00Z"))).toBe(1)
-    expect(diasRestantesMesLima(new Date("2026-09-01T06:00:00Z"))).toBe(30)
+  it("la condición SQL coincide con el vencimiento mostrado", () => {
+    const cumple = (inicio: Date, ahora: Date) => filtroPaqueteVigente(ahora).OR.some(({ visitasExtraInicio: c }) =>
+      c instanceof Date ? c.getTime() === inicio.getTime() : inicio >= c.gte)
+    for (const inicio of [compra, new Date("2026-12-25T03:00:00Z"), new Date("2026-12-01T05:00:00Z")]) {
+      for (let h = 0; h < 24 * 45; h++) {
+        const ahora = new Date(inicio.getTime() + h * 3_600_000)
+        expect(cumple(inicio, ahora)).toBe(vencimientoPaquete(inicio) >= ahora)
+      }
+    }
   })
 })
 

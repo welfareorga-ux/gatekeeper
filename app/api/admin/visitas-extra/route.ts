@@ -3,7 +3,7 @@ import { getServerSession } from "next-auth"
 import { z } from "zod"
 import { authOptions } from "@/lib/auth"
 import { withTenant } from "@/lib/tenant"
-import { PAQUETE_VISITAS } from "@/lib/limites-plan"
+import { PAQUETE_VISITAS, fechaLimaTexto, vencimientoPaquete } from "@/lib/limites-plan"
 import { enviarNotificacionServicioContratado } from "@/lib/email"
 import { abonarPaqueteVisitas } from "@/lib/cupos-plan"
 
@@ -62,8 +62,9 @@ export async function POST(req: Request) {
   }
 
   try {
+    const compra = new Date()
     const saldo = await withTenant(condominioId, async (tx) => {
-      const saldoNuevo = await abonarPaqueteVisitas(tx, condominioId, PAQUETE_VISITAS.visitas)
+      const saldoNuevo = await abonarPaqueteVisitas(tx, condominioId, PAQUETE_VISITAS.visitas, compra)
       await tx.logActividad.create({
         data: {
           userId: session.user.id,
@@ -82,7 +83,7 @@ export async function POST(req: Request) {
       condominioNombre: condominio.nombre,
     })
 
-    return NextResponse.json({ ok: true, visitasExtra: saldo })
+    return NextResponse.json({ ok: true, visitasExtra: saldo, extraVence: fechaLimaTexto(vencimientoPaquete(compra)) })
   } catch (e) {
     console.error("[visitas-extra] cobro OK pero el abono falló; se devuelve el cargo", datosCobro.id, e)
     const devolucion = await fetch(`${CULQI_BASE}/refunds`, {

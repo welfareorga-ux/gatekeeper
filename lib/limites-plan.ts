@@ -18,18 +18,20 @@ export const LIMITES_GRATIS = {
 
 /**
  * Paquete de visitas extra para el plan GRATIS: pago único, se usa solo cuando
- * ya se agotaron las visitas incluidas del mes y VENCE al terminar el mes
- * calendario (hora de Lima) en que se compró; lo no usado se pierde.
+ * ya se agotaron las visitas incluidas del mes y VENCE a los `diasVigencia`
+ * días de la compra (al terminar ese día en Lima); lo no usado se pierde. Otra
+ * compra antes de que venza renueva el plazo de todo el saldo.
  *
  * El precio está pensado para ser un parche puntual: unos 4 paquetes al mes
  * rondan el precio de Pro, así que el uso intenso conviene resolverlo con Pro.
- * Si cambia el precio, actualizar también la portada, el brochure y los términos.
+ * Si cambia algo aquí, actualizar también los términos y la política de devoluciones.
  */
 export const PAQUETE_VISITAS = {
   visitas: 20,
   /** En céntimos, como lo pide Culqi. */
   amount: 1900,
   precioStr: "S/ 19.00",
+  diasVigencia: 20,
 } as const
 
 /**
@@ -97,33 +99,45 @@ export function visitasUsadasEsteMes(
   return condominio.visitasMes
 }
 
+/** Instante en que empezó el día en curso en Lima. */
+function inicioDiaLima(ahora: Date): Date {
+  const enLima = new Date(ahora.getTime() - OFFSET_LIMA_HORAS * 3_600_000)
+  return new Date(Date.UTC(enLima.getUTCFullYear(), enLima.getUTCMonth(), enLima.getUTCDate(), OFFSET_LIMA_HORAS))
+}
+
 /**
- * Saldo de visitas extra que todavía se puede usar: el que se compró en el mes
- * en curso. Un saldo de un mes anterior ya venció y cuenta como cero.
+ * Último instante en que sirve un paquete comprado en `compra`.
+ *
+ * Hasta el 24 dic 2026 el paquete vencía a fin de mes y se guardaba el inicio
+ * del mes en vez de la compra: esos saldos conservan el plazo con que se vendieron.
  */
+export function vencimientoPaquete(compra: Date): Date {
+  if (compra.getTime() === inicioMesLima(compra).getTime()) {
+    const enLima = new Date(compra.getTime() - OFFSET_LIMA_HORAS * 3_600_000)
+    return new Date(Date.UTC(enLima.getUTCFullYear(), enLima.getUTCMonth() + 1, 1, OFFSET_LIMA_HORAS) - 1)
+  }
+  return new Date(inicioDiaLima(compra).getTime() + (PAQUETE_VISITAS.diasVigencia + 1) * DIA_MS - 1)
+}
+
+/**
+ * Condición SQL equivalente a `vencimientoPaquete(visitasExtraInicio) >= ahora`,
+ * para reservar y abonar de forma atómica (lib/cupos-plan.ts).
+ */
+export function filtroPaqueteVigente(ahora: Date = new Date()) {
+  const corte = new Date(inicioDiaLima(ahora).getTime() - PAQUETE_VISITAS.diasVigencia * DIA_MS)
+  return {
+    OR: [{ visitasExtraInicio: { gte: corte } }, { visitasExtraInicio: inicioMesLima(ahora) }],
+  }
+}
+
+/** Saldo de visitas extra que todavía se puede usar; si ya venció, cero. */
 export function saldoExtraVigente(
   condominio: { visitasExtra: number; visitasExtraInicio: Date | null },
   ahora: Date = new Date(),
 ): number {
   const { visitasExtraInicio } = condominio
-  if (!visitasExtraInicio || visitasExtraInicio.getTime() !== inicioMesLima(ahora).getTime()) return 0
+  if (!visitasExtraInicio || vencimientoPaquete(visitasExtraInicio) < ahora) return 0
   return condominio.visitasExtra
-}
-
-/** Último día del mes en curso en Lima, en texto: "30 de septiembre". */
-export function finDeMesLimaTexto(ahora: Date = new Date()): string {
-  const inicio = inicioMesLima(ahora)
-  const inicioSiguiente = new Date(Date.UTC(inicio.getUTCFullYear(), inicio.getUTCMonth() + 1, 1, OFFSET_LIMA_HORAS))
-  return new Date(inicioSiguiente.getTime() - 1).toLocaleDateString("es-PE", {
-    timeZone: "America/Lima", day: "numeric", month: "long",
-  })
-}
-
-/** Días que quedan del mes en curso en Lima, contando el de hoy. */
-export function diasRestantesMesLima(ahora: Date = new Date()): number {
-  const inicio = inicioMesLima(ahora)
-  const inicioSiguiente = Date.UTC(inicio.getUTCFullYear(), inicio.getUTCMonth() + 1, 1, OFFSET_LIMA_HORAS)
-  return Math.ceil((inicioSiguiente - ahora.getTime()) / 86_400_000)
 }
 
 /** Límite de usuarios por rol según el plan. `Infinity` = sin límite comercial. */

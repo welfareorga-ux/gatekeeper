@@ -68,8 +68,8 @@ model Condominio {
   visitasMes          Int      @default(0)
   visitasMesInicio    DateTime?
   /// Saldo de visitas compradas en paquetes (plan GRATIS). Solo se consume
-  /// cuando ya se usaron las visitas incluidas del mes, y vence al terminar el
-  /// mes en que se compró (`visitasExtraInicio`, hora de Lima).
+  /// cuando ya se usaron las visitas incluidas del mes, y vence a los 20 días
+  /// de la última compra (`visitasExtraInicio`, ver lib/limites-plan.ts).
   visitasExtra        Int      @default(0)
   visitasExtraInicio  DateTime?
   /// Primer cobro fallido de Pro sin resolver. Abre el periodo de gracia

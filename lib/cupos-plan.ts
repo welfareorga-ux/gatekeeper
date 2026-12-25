@@ -1,5 +1,5 @@
 import type { TenantTx } from "@/lib/tenant"
-import { LIMITES_GRATIS, inicioMesLima, limiteUsuarios } from "@/lib/limites-plan"
+import { LIMITES_GRATIS, filtroPaqueteVigente, inicioMesLima, limiteUsuarios } from "@/lib/limites-plan"
 
 /**
  * Reserva de cupos del plan contra los contadores acumulativos de `Condominio`.
@@ -40,7 +40,7 @@ export async function reservarCupoUsuario(
 /**
  * Devuelve `false` si el plan Gratis ya agotó las visitas del mes Y no le queda
  * saldo extra vigente. El saldo extra solo se toca cuando se acabaron las
- * visitas del mes, y solo el comprado en este mismo mes (lo anterior venció).
+ * visitas del mes, y solo mientras no haya vencido.
  */
 export async function reservarCupoVisita(
   tx: TenantTx,
@@ -67,15 +67,15 @@ export async function reservarCupoVisita(
   if (count === 1) return true
 
   const extra = await tx.condominio.updateMany({
-    where: { id: condominioId, visitasExtra: { gt: 0 }, visitasExtraInicio: inicio },
+    where: { id: condominioId, visitasExtra: { gt: 0 }, ...filtroPaqueteVigente(ahora) },
     data: { visitasExtra: { decrement: 1 } },
   })
   return extra.count === 1
 }
 
 /**
- * Abona un paquete de visitas extra. Si el saldo que había era de un mes
- * anterior (ya vencido), primero lo pone en cero y lo asigna al mes en curso.
+ * Abona un paquete de visitas extra. Si el saldo que había ya venció, primero lo
+ * pone en cero; si sigue vigente, se suma y todo el saldo toma el plazo nuevo.
  * Devuelve el saldo resultante.
  */
 export async function abonarPaqueteVisitas(
@@ -84,16 +84,15 @@ export async function abonarPaqueteVisitas(
   visitas: number,
   ahora: Date = new Date(),
 ): Promise<number> {
-  const inicio = inicioMesLima(ahora)
-
+  // `NOT` no alcanza a las filas con la fecha en NULL: van aparte.
   await tx.condominio.updateMany({
-    where: { id: condominioId, OR: [{ visitasExtraInicio: null }, { visitasExtraInicio: { lt: inicio } }] },
-    data: { visitasExtra: 0, visitasExtraInicio: inicio },
+    where: { id: condominioId, OR: [{ visitasExtraInicio: null }, { NOT: filtroPaqueteVigente(ahora) }] },
+    data: { visitasExtra: 0 },
   })
 
   const actualizado = await tx.condominio.update({
     where: { id: condominioId },
-    data: { visitasExtra: { increment: visitas } },
+    data: { visitasExtra: { increment: visitas }, visitasExtraInicio: ahora },
     select: { visitasExtra: true },
   })
   return actualizado.visitasExtra

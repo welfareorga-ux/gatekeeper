@@ -23,7 +23,7 @@ export default function PoliticaDevolucionesPage() {
       <main className="container max-w-4xl mx-auto px-4 py-12 space-y-8">
         <div className="space-y-2">
           <h1 className="text-3xl font-bold">Política de Cambios y Devoluciones</h1>
-          <p className="text-muted-foreground text-sm">Última actualización: 15 de setiembre de 2026</p>
+          <p className="text-muted-foreground text-sm">Última actualización: 24 de diciembre de 2026</p>
         </div>
 
         <div className="space-y-8 text-sm leading-relaxed">
@@ -137,8 +137,8 @@ export default function PoliticaDevolucionesPage() {
           <section className="space-y-3">
             <h2 className="text-xl font-semibold">6-A. Paquetes de visitas extra</h2>
             <p>
-              El paquete de 20 visitas extra (S/ 19.00, solo plan Gratis) es un pago único que vence al
-              terminar el mes calendario en que se compró. Las visitas no usadas se pierden y no se
+              El paquete de 20 visitas extra (S/ 19.00, solo plan Gratis) es un pago único que vence a
+              los 20 días de la última compra. Las visitas no usadas se pierden y no se
               reembolsan, salvo fallo imputable al proveedor.
             </p>
           </section>
