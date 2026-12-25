@@ -24,13 +24,17 @@ import { leerNodo, hijos, bytes, contenido, oid, DerError, type NodoDer } from "
 const RUC_MTPE = "20131023414"
 
 /**
- * SHA-256 (base64) de la clave pública de ECEP-RENIEC CA Class 4, la CA que
- * emite el certificado de firma del Ministerio (válida hasta agosto de 2032).
- * Si el RENIEC la renueva, hay que añadir aquí la nueva.
+ * SHA-256 (base64) de las claves públicas de ECEP-RENIEC CA Class 4, la CA que
+ * emite los certificados de firma del Ministerio. El RENIEC tiene más de una
+ * con el mismo nombre y el Ministerio firma con certificados de ambas.
+ * Si aparece otra, comprobar antes de añadirla que su cadena llega a una raíz
+ * ECERNEP de la lista oficial del INDECOPI (iofe.indecopi.gob.pe/TSL/tsl-pe.xml).
  */
 export const CLAVES_CA_CONFIABLES = new Set<string>([
   // ECEP-RENIEC CA Class 4 (emitida el 5 ago 2024, vence el 5 ago 2032)
   "GC3icZV0RtlUM2ZHZ3b9MBxMK90TLZPqaSmHReoz8Jc=",
+  // ECEP-RENIEC CA Class 4 bajo ROOT 5 (emitida el 30 nov 2023, vence el 28 nov 2031)
+  "mETiYPUjSFreOlFJ73YfCZTUY3NXfkvxfeh3ZCT0gOg=",
 ])
 
 const OID_SIGNED_DATA = "1.2.840.113549.1.7.2"

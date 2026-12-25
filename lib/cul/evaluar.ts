@@ -24,7 +24,7 @@ export type MotivoCul =
   | "INFORMACION_INCOMPLETA"
 
 export const TEXTO_MOTIVO: Record<MotivoCul, string> = {
-  FIRMA_INVALIDA: "La firma digital del Ministerio de Trabajo no es válida o el archivo fue modificado",
+  FIRMA_INVALIDA: "No pudimos comprobar la firma digital del Ministerio de Trabajo",
   NO_ES_CUL: "El archivo no parece un Certificado Único Laboral",
   DOCUMENTO_NO_COINCIDE: "El documento de identidad del certificado no coincide con el de la visita",
   VENCIDO: "El certificado vence antes de la visita (dura 3 meses)",
