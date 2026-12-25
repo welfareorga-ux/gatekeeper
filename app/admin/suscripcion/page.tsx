@@ -220,6 +220,8 @@ export default function SuscripcionPage() {
       }
     : planInfoBase
   const activa = data.suscripcionEstado === "activa"
+  // Cancelada conserva el acceso hasta el fin del periodo pagado.
+  const cancelada = data.suscripcionEstado === "cancelada"
   const esGratis = data.plan === "GRATIS"
 
   const fechaVencimiento = data.currentPeriodEnd
@@ -247,8 +249,8 @@ export default function SuscripcionPage() {
               {esGratis ? <Clock className="h-4 w-4" /> : <CreditCard className="h-4 w-4" />}
               Plan {planInfo.label}
             </CardTitle>
-            <Badge variant={esGratis ? "secondary" : activa ? "default" : "destructive"}>
-              {esGratis ? "Gratis" : activa ? "Activa" : "Inactiva"}
+            <Badge variant={esGratis ? "secondary" : activa ? "default" : cancelada ? "warning" : "destructive"}>
+              {esGratis ? "Gratis" : activa ? "Activa" : cancelada ? "Cancelada" : "Inactiva"}
             </Badge>
           </div>
         </CardHeader>
