@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect, useRef } from "react"
+import { useState, useEffect } from "react"
 import { useSearchParams } from "next/navigation"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
@@ -8,6 +8,7 @@ import {
   Bell, FileSpreadsheet, CheckCircle2, Loader2, CreditCard,
   ShieldCheck, Lock,
 } from "lucide-react"
+import { pedirTokenCulqi } from "@/lib/culqi-checkout"
 
 const SERVICIOS = {
   onboarding: {
@@ -42,14 +43,6 @@ const SERVICIOS = {
 
 type TipoServicio = keyof typeof SERVICIOS
 
-declare global {
-  interface Window {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    Culqi: any
-    culqi: () => void
-  }
-}
-
 interface Props {
   userEmail: string
   userName: string
@@ -66,9 +59,6 @@ export function ContrataServicioForm({ userEmail, userName }: Props) {
   const [culqiListo, setCulqiListo] = useState(false)
   const [exito, setExito] = useState(false)
 
-  const resolveToken = useRef<((id: string) => void) | null>(null)
-  const rejectToken = useRef<((msg?: string | null) => void) | null>(null)
-
   useEffect(() => {
     if (window.Culqi) { setCulqiListo(true); return }
     const script = document.createElement("script")
@@ -80,49 +70,19 @@ export function ContrataServicioForm({ userEmail, userName }: Props) {
     return () => { if (document.head.contains(script)) document.head.removeChild(script) }
   }, [])
 
-  useEffect(() => {
-    window.culqi = function () {
-      if (window.Culqi?.token) {
-        resolveToken.current?.(window.Culqi.token.id)
-        resolveToken.current = null
-        rejectToken.current = null
-      } else if (window.Culqi?.error) {
-        toast.error(window.Culqi.error.user_message ?? "Error al procesar la tarjeta.")
-      } else {
-        rejectToken.current?.(null)
-        resolveToken.current = null
-        rejectToken.current = null
-      }
-    }
-  }, [])
-
   async function handlePagar() {
     setLoading(true)
 
-    let tokenId: string
+    let tokenId: string | null
     try {
-      tokenId = await new Promise<string>((resolve, reject) => {
-        resolveToken.current = resolve
-        rejectToken.current = (msg?: string | null) => reject(msg ?? null)
-
-        const pk = process.env.NEXT_PUBLIC_CULQI_PUBLIC_KEY
-        if (!pk || !window.Culqi) {
-          reject("Pasarela de pago no disponible. Recarga la página.")
-          return
-        }
-
-        window.Culqi.publicKey = pk
-        window.Culqi.settings({
-          title: "Gatekeeper",
-          currency: "PEN",
-          description: servicio.nombre,
-          amount: servicio.precio,
-        })
-        window.Culqi.open()
-      })
+      tokenId = await pedirTokenCulqi({ description: servicio.nombre, amount: servicio.precio, onError: (m) => toast.error(m) })
     } catch (err) {
-      const msg = typeof err === "string" && err ? err : "Pago cancelado."
-      toast.error(msg)
+      toast.error(err instanceof Error ? err.message : "No se pudo abrir el pago.")
+      setLoading(false)
+      return
+    }
+    if (!tokenId) {
+      toast("Pago cancelado.")
       setLoading(false)
       return
     }

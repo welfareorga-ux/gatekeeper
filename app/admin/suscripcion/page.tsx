@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState, useRef } from "react"
+import { useEffect, useState } from "react"
 import { useSession } from "next-auth/react"
 import { toast } from "sonner"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -14,16 +14,9 @@ import {
   Bell, FileSpreadsheet, Ticket,
 } from "lucide-react"
 import { LIMITES_GRATIS, PAQUETE_VISITAS, DIAS_HISTORIAL_GRATIS } from "@/lib/limites-plan"
+import { pedirTokenCulqi } from "@/lib/culqi-checkout"
 import { PERIODOS_PRO, textoRenovacion, type PeriodoPro } from "@/lib/periodos-pro"
 import { SelectorPeriodo } from "@/components/planes/selector-periodo"
-
-declare global {
-  interface Window {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    Culqi: any
-    culqi: () => void
-  }
-}
 
 const PLAN_INFO: Record<string, { label: string; precio: string; features: string[] }> = {
   GRATIS: {
@@ -81,9 +74,6 @@ export default function SuscripcionPage() {
   const [comprandoPaquete, setComprandoPaquete] = useState(false)
   const [periodo, setPeriodo] = useState<PeriodoPro>("mensual")
 
-  const resolveToken = useRef<((id: string) => void) | null>(null)
-  const rejectToken = useRef<((msg?: string | null) => void) | null>(null)
-
   const fetchData = () => {
     setLoading(true)
     fetch("/api/admin/suscripcion")
@@ -117,47 +107,18 @@ export default function SuscripcionPage() {
     return () => { if (document.head.contains(script)) document.head.removeChild(script) }
   }, [])
 
-  useEffect(() => {
-    window.culqi = function () {
-      if (window.Culqi?.token) {
-        resolveToken.current?.(window.Culqi.token.id)
-        resolveToken.current = null
-        rejectToken.current = null
-      } else if (window.Culqi?.error) {
-        toast.error(window.Culqi.error.user_message ?? "Error al procesar la tarjeta.")
-      } else {
-        rejectToken.current?.(null)
-        resolveToken.current = null
-        rejectToken.current = null
-      }
-    }
-  }, [])
-
-  /** Abre el formulario de Culqi y resuelve con el token de la tarjeta. */
-  function obtenerTokenCulqi(description: string, amount: number) {
-    return new Promise<string>((resolve, reject) => {
-      resolveToken.current = resolve
-      rejectToken.current = (msg?: string | null) => reject(msg ?? null)
-
-      const pk = process.env.NEXT_PUBLIC_CULQI_PUBLIC_KEY
-      if (!pk || !window.Culqi) {
-        reject("Pasarela de pago no disponible. Recarga la página.")
-        return
-      }
-
-      window.Culqi.publicKey = pk
-      window.Culqi.settings({ title: "Gatekeeper", currency: "PEN", description, amount })
-      window.Culqi.open()
-    })
-  }
-
   async function handleComprarPaquete() {
     setComprandoPaquete(true)
-    let tokenId: string
+    let tokenId: string | null
     try {
-      tokenId = await obtenerTokenCulqi(`Paquete de ${PAQUETE_VISITAS.visitas} visitas extra`, PAQUETE_VISITAS.amount)
+      tokenId = await pedirTokenCulqi({ description: `Paquete de ${PAQUETE_VISITAS.visitas} visitas extra`, amount: PAQUETE_VISITAS.amount, onError: (m) => toast.error(m) })
     } catch (err) {
-      toast.error(typeof err === "string" && err ? err : "Pago cancelado.")
+      toast.error(err instanceof Error ? err.message : "No se pudo abrir el pago.")
+      setComprandoPaquete(false)
+      return
+    }
+    if (!tokenId) {
+      toast("Pago cancelado.")
       setComprandoPaquete(false)
       return
     }
@@ -183,12 +144,16 @@ export default function SuscripcionPage() {
     setSuscribiendo(planKey)
     const elegido = PERIODOS_PRO[periodo]
 
-    let tokenId: string
+    let tokenId: string | null
     try {
-      tokenId = await obtenerTokenCulqi(`Plan ${planNombre} ${elegido.etiqueta.toLowerCase()}`, elegido.amount)
+      tokenId = await pedirTokenCulqi({ description: `Plan ${planNombre} ${elegido.etiqueta.toLowerCase()}`, amount: elegido.amount, soloTarjeta: true, onError: (m) => toast.error(m) })
     } catch (err) {
-      const msg = typeof err === "string" && err ? err : "Pago cancelado."
-      toast.error(msg)
+      toast.error(err instanceof Error ? err.message : "No se pudo abrir el pago.")
+      setSuscribiendo(null)
+      return
+    }
+    if (!tokenId) {
+      toast("Pago cancelado.")
       setSuscribiendo(null)
       return
     }

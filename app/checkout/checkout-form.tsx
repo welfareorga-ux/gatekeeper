@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect, useRef } from "react"
+import { useState, useEffect } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
@@ -13,6 +13,7 @@ import {
 } from "lucide-react"
 import { SelectorPeriodo } from "@/components/planes/selector-periodo"
 import { CLAVES_PERIODO, PERIODOS_PRO, textoRenovacion, type PeriodoPro } from "@/lib/periodos-pro"
+import { pedirTokenCulqi } from "@/lib/culqi-checkout"
 
 // Solo el plan de pago pasa por el checkout; el plan GRATIS se crea en /registro.
 // El precio sale del periodo elegido (lib/periodos-pro.ts).
@@ -34,14 +35,6 @@ const PLANES = {
 } as const
 
 type PlanKey = keyof typeof PLANES
-
-declare global {
-  interface Window {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    Culqi: any
-    culqi: () => void
-  }
-}
 
 type Step = "datos" | "pago" | "exito"
 
@@ -72,9 +65,6 @@ export function CheckoutForm() {
     confirmarPassword: "",
   })
 
-  const resolveToken = useRef<((id: string) => void) | null>(null)
-  const rejectToken = useRef<((msg?: string | null) => void) | null>(null)
-
   // Carga el script de Culqi manualmente para detectar errores
   useEffect(() => {
     if (window.Culqi) { setCulqiListo(true); return }
@@ -90,27 +80,6 @@ export function CheckoutForm() {
     }
     document.head.appendChild(script)
     return () => { if (document.head.contains(script)) document.head.removeChild(script) }
-  }, [])
-
-  useEffect(() => {
-    window.culqi = function () {
-      if (window.Culqi?.token) {
-        // Pago exitoso — tokenización OK
-        resolveToken.current?.(window.Culqi.token.id)
-        resolveToken.current = null
-        rejectToken.current = null
-      } else if (window.Culqi?.error) {
-        // Error de tarjeta: Culqi mantiene el modal abierto para que el usuario reintente.
-        // Mostramos el mensaje pero NO cerramos la promesa.
-        const msg = window.Culqi.error.user_message ?? "Error al procesar la tarjeta."
-        toast.error(msg)
-      } else {
-        // Sin token ni error → usuario cerró el modal
-        rejectToken.current?.(null)
-        resolveToken.current = null
-        rejectToken.current = null
-      }
-    }
   }, [])
 
   function campo(key: keyof typeof form) {
@@ -152,37 +121,16 @@ export function CheckoutForm() {
   async function handlePagar() {
     setLoadingPago(true)
 
-    let tokenId: string
+    let tokenId: string | null
     try {
-      tokenId = await new Promise<string>((resolve, reject) => {
-        resolveToken.current = resolve
-        rejectToken.current = (msg?: string | null) => reject(msg ?? null)
-
-        const pk = process.env.NEXT_PUBLIC_CULQI_PUBLIC_KEY
-
-        if (!pk) {
-          reject("Clave pública no configurada — contacta al soporte")
-          return
-        }
-        if (!window.Culqi) {
-          reject("Pasarela de pago no disponible. Recarga la página e intenta de nuevo.")
-          return
-        }
-
-        window.Culqi.publicKey = pk
-        window.Culqi.settings({
-          title: "Gatekeeper",
-          currency: "PEN",
-          description: `Plan ${plan.nombre} ${precio.etiqueta.toLowerCase()}`,
-          amount: precio.amount,
-        })
-        window.Culqi.open()
-      })
+      tokenId = await pedirTokenCulqi({ description: `Plan ${plan.nombre} ${precio.etiqueta.toLowerCase()}`, amount: precio.amount, soloTarjeta: true, onError: (m) => toast.error(m) })
     } catch (err) {
-      const msg = typeof err === "string" && err
-        ? err
-        : "Pago cancelado."
-      toast.error(msg)
+      toast.error(err instanceof Error ? err.message : "No se pudo abrir el pago.")
+      setLoadingPago(false)
+      return
+    }
+    if (!tokenId) {
+      toast("Pago cancelado.")
       setLoadingPago(false)
       return
     }
